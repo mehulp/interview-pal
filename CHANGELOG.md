@@ -8,6 +8,8 @@ All notable changes to InterviewPal. Dates are when the work was finished.
 - **Back to study plan** on the setup screen, the Questions page and the summary of a linked session. The destination comes from a trusted Study Hub address (local or hosted) plus a validated plan ID, never from the link.
 - Unknown packs and invalid plan IDs are refused with a clear message, and a link arriving during a session leaves it untouched. The Questions screen now also picks up changes made in another tab.
 - The agreement between the two apps is in `docs/study-hub-integration.md`.
+- **Three System Design practice packs** (Consistent Hashing, CAP and Consistency, and the Week 1 mixed review), each one practice session of 6 to 8 questions, so a Study Hub plan can have several daily sessions. A pack has a version and each question a stable ID; the template and checklist for writing more are in `docs/pack-authoring.md`.
+- **Safe pack updates:** when a pack improves, its link offers **Update this question set**. New questions are added and ones you never edited are refreshed; anything you edited stays as you wrote it, deleted questions stay deleted, and nothing is removed.
 
 ## v2.0.0 (2026-11-05)
 
