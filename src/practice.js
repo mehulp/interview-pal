@@ -19,7 +19,7 @@ import { loadInterviewers, pickInterviewer } from './interviewers.js';
 import { createSelfView } from './selfview.js';
 import { loadSets, loadQuestions, loadSettings, saveSettings, getApiKey, saveSession, readSavedSettings } from './storage.js';
 import { createMicChecker } from './miccheck.js';
-import { parseLink, studyHubPlanUrl, findPackSet } from './packs.js';
+import { parseLink, studyHubPlanUrl, packStatus } from './packs.js';
 import { ensurePack } from './review.js';
 import { setLinkedPlan } from './planlink.js';
 import {
@@ -1118,17 +1118,30 @@ export function initPractice(avatar) {
     window.location.assign(url);
   });
 
-  // Say what the link asked for and, if its pack is not in the library, offer the explicit one-click add.
+  // Say what the link asked for and, if its pack is not in the library (or has a newer version), offer the explicit one-click
+  // add or update. Nothing is ever added or changed without that click.
   function renderLinkNotice() {
     if (!visit) return;
     const { pack, planProblem } = visit;
-    const set = findPackSet(loadSets(), pack);
-    const ready = set?.packKey === pack.key;
+    const { state, set, plan } = packStatus(loadSets(), pack);
+    const ready = state === 'ready' || state === 'update';
     visit.setId = ready ? set.id : '';
-    const plan = planProblem ? ' The plan in the link was not valid, so there will be no Back to study plan button.' : '';
-    if (ready) notice(`Opened from your Study Hub plan: "${pack.name}" is ticked for this visit. Choose Guided rehearsal or Mock interview, then press Start.${plan}`);
-    else if (set) notice(`This link practises "${pack.name}". You already have a set with that name that is not linked to the pack yet: adding it links it and fills in any missing questions, and keeps everything you wrote.${plan}`, { addButton: true });
-    else notice(`This link practises "${pack.name}", which is not in your question library yet. Add it with one click, then choose how to practise.${plan}`, { addButton: true });
+    const note = planProblem ? ' The plan in the link was not valid, so there will be no Back to study plan button.' : '';
+    const button = $('link-add-pack');
+    if (state === 'ready') {
+      notice(`Opened from your Study Hub plan: "${pack.name}" is ticked for this visit. Choose Guided rehearsal or Mock interview, then press Start.${note}`);
+    } else if (state === 'update') {
+      const bits = [plan.add.length && `${plan.add.length} new question${plan.add.length === 1 ? '' : 's'}`, plan.refresh.length && `${plan.refresh.length} improved`].filter(Boolean).join(' and ');
+      const kept = plan.keptEdited.length ? ` ${plan.keptEdited.length} you edited will stay exactly as you wrote ${plan.keptEdited.length === 1 ? 'it' : 'them'}.` : '';
+      notice(`"${pack.name}" is ticked for this visit. A newer version of this pack is available (${bits}). Updating never overwrites your edits or brings back what you deleted.${kept}${note}`, { addButton: true });
+      button.textContent = 'Update this question set';
+    } else if (state === 'adoptable') {
+      notice(`This link practises "${pack.name}". You already have a set with that name that is not linked to the pack yet: adding it links it and fills in any missing questions, and keeps everything you wrote.${note}`, { addButton: true });
+      button.textContent = 'Add this question set';
+    } else {
+      notice(`This link practises "${pack.name}" (${pack.questions.length} questions, about ${pack.estimatedMinutes} minutes), which is not in your question library yet. Add it with one click, then choose how to practise.${note}`, { addButton: true });
+      button.textContent = 'Add this question set';
+    }
     $('setup-back').hidden = !studyHubPlanUrl(visit.planId); // a valid plan ID in the link: offer the way back
     renderSetChoices();
     refreshSetup();
@@ -1136,11 +1149,11 @@ export function initPractice(avatar) {
 
   $('link-add-pack').addEventListener('click', () => {
     if (!visit || $('link-add-pack').disabled) return;
-    $('link-add-pack').disabled = true; // a second click while this runs does nothing (and adding twice would not duplicate anyway)
+    $('link-add-pack').disabled = true; // a second click while this runs does nothing (and doing it twice would not duplicate anyway)
     try {
-      const result = ensurePack(visit.pack.key);
+      const result = ensurePack(visit.pack.key, { update: true });
       if (result.status === 'failed') {
-        notice('The question set could not be added: this browser could not store it (storage may be blocked or full). Nothing was changed.', { addButton: true });
+        notice('This could not be saved: this browser could not store the question set (storage may be blocked or full). Nothing was changed.', { addButton: true });
         return;
       }
       renderLinkNotice();

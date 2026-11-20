@@ -300,5 +300,44 @@ const tab = (p, n) => p.click(`.tabs button[data-screen="${n}"]`);
   await p.context().close();
 }
 
+/* ===== 13. Several packs: each has its own key, set and link; the update flow never overwrites edits ===== */
+{
+  const p = await newPage(b);
+  await open(p, `?pack=system-design-consistent-hashing&plan=${PLAN}`);
+  check('another pack\'s link names that pack and its size', (await banner(p)).includes('System Design — Consistent Hashing') && (await banner(p)).includes('7 questions'), await banner(p));
+  await addPack(p);
+  await open(p, `?pack=system-design-cap-consistency&plan=${PLAN}`); await addPack(p);
+  const all = await sets(p);
+  check('each pack becomes its own set with its key, version and question IDs', all.length === 3 && all[1].packKey === 'system-design-consistent-hashing' && all[1].questions.length === 7 && all[2].packKey === 'system-design-cap-consistency' && all[2].questions.length === 7 && all.slice(1).every((x) => x.packVersion === 1 && x.questions.every((q) => q.packQuestionId && q.packHash)));
+  check('only the linked pack is ticked for the visit', (await ticked(p)).join() === 'System Design — CAP and Consistency');
+  await open(p, `?pack=system-design-consistent-hashing&plan=${PLAN}`);
+  check('opening the first pack again finds it ready (no add button)', !(await vis(p, '#link-add-pack')) && (await ticked(p)).join() === 'System Design — Consistent Hashing');
+  check('no duplicates anywhere', (await sets(p)).length === 3);
+
+  // simulate a newer pack: one question was improved (the stored copy is an older, untouched one), one is new, one was edited by the person, one deleted
+  await p.evaluate(async () => {
+    const { questionHash } = await import('./src/packs.js');
+    const data = JSON.parse(localStorage.getItem('interviewpal.sets'));
+    const set = data.sets.find((x) => x.packKey === 'system-design-consistent-hashing');
+    const byId = (id) => set.questions.find((x) => x.packQuestionId === id);
+    const old = byId('ch-skew'); old.answer = 'OLD SHIPPED ANSWER'; old.packHash = questionHash(old); // untouched older version
+    byId('ch-failure').answer = 'MY OWN WORDING'; // edited by the person (its fingerprint no longer matches)
+    set.questions = set.questions.filter((x) => !['ch-hotkey', 'ch-lookup'].includes(x.packQuestionId)); // one deleted, one "new in the pack"
+    set.packSeen = set.packSeen.filter((id) => id !== 'ch-hotkey'); // the library never had ch-hotkey: it is new
+    localStorage.setItem('interviewpal.sets', JSON.stringify(data));
+  });
+  await open(p, `?pack=system-design-consistent-hashing&plan=${PLAN}`);
+  check('a newer version is announced, with what it would do, and nothing changed yet', (await banner(p)).includes('newer version') && (await banner(p)).includes('1 new question and 1 improved') && (await banner(p)).includes('1 you edited will stay') && (await text(p, '#link-add-pack')) === 'Update this question set');
+  const before = JSON.stringify(await sets(p));
+  check('opening it changed nothing in the library', before === JSON.stringify(await sets(p)));
+  await p.click('#link-add-pack'); await p.waitForFunction(() => document.getElementById('link-notice-text').textContent.includes('Choose Guided'));
+  const set = (await sets(p)).find((x) => x.packKey === 'system-design-consistent-hashing');
+  const q = (id) => set.questions.find((x) => x.packQuestionId === id);
+  check('Update: the new question is added, the untouched one refreshed', q('ch-hotkey') && q('ch-skew').answer !== 'OLD SHIPPED ANSWER');
+  check('the person\'s edit is kept exactly, and the deleted question stays deleted', q('ch-failure').answer === 'MY OWN WORDING' && !q('ch-lookup'));
+  check('then it is up to date: the add button is gone, and updating again changes nothing', !(await vis(p, '#link-add-pack')));
+  await p.context().close();
+}
+
 await b.close();
 process.exit(done() ? 1 : 0);

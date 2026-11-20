@@ -16,7 +16,7 @@ import {
   previewImport, importCounts, commitImport, draftAsText,
 } from './library.js';
 import { DEMO_EXPORT, DEMO_SET_NAME } from './demoset.js';
-import { getPack, findPackSet, studyHubPlanUrl } from './packs.js';
+import { getPack, applyPack, studyHubPlanUrl } from './packs.js';
 import { onLinkedPlanChange, getLinkedPlan } from './planlink.js';
 
 const $ = (id) => document.getElementById(id);
@@ -770,25 +770,21 @@ $('demo-open').addEventListener('click', async () => {
 });
 
 /* ---------- Curated packs (the Study Hub pilot) ---------- */
-// Add a shipped pack to the library as an ordinary set that remembers the pack's key. It is the explicit one-click action
-// behind the setup screen's "Add this question set". Safe to repeat: a set that already has the key is left alone, a set
-// that already has the pack's name (and no key) is adopted and only the questions it lacks are added (nothing is
-// overwritten), and a new set is made only when neither exists. Like every change here: copy, save, then replace.
-// Returns { status: 'added' | 'adopted' | 'present' | 'failed' | 'unknown', setId }.
-export function ensurePack(key) {
+// Add a shipped pack to the library as an ordinary set that remembers the pack's key, version and question IDs, or bring an
+// installed one up to date. It is the explicit one-click action behind the setup screen's banner (never done silently).
+// The rules are in packs.js (applyPack): safe to repeat; a set that already has the key is only changed when `update` is
+// true; a set with the pack's name and no key is adopted; the person's edits are never overwritten, deleted questions stay
+// deleted and nothing is removed. Like every change here: copy, save, then replace the live data.
+// Returns { status: 'added' | 'adopted' | 'present' | 'updated' | 'failed' | 'unknown', setId, plan }.
+export function ensurePack(key, { update = false } = {}) {
   const pack = getPack(key);
   if (!pack) return { status: 'unknown' };
-  const existing = findPackSet(sets, pack);
-  if (existing?.packKey === key) return { status: 'present', setId: existing.id }; // nothing to do, nothing saved
-  const next = clone(sets);
-  let target = existing ? next.find((s) => s.id === existing.id) : null;
-  const status = target ? 'adopted' : 'added';
-  if (!target) { target = { ...createSet(pack.name), packKey: key }; next.push(target); } else { target.packKey = key; }
-  addQuestions(next, target.id, pack.questions); // skips any question the set already has
-  if (!commit(next)) return { status: 'failed' };
+  const result = applyPack(sets, pack, { update });
+  if (!result.changed) return { status: 'present', setId: result.setId, plan: result.plan };
+  if (!commit(result.sets)) return { status: 'failed' };
   ensureIds(sets);
   render();
-  return { status, setId: target.id };
+  return { status: result.status, setId: result.setId, plan: result.plan };
 }
 
 // Another tab changed the sets (for example a link from Study Hub added a pack there): take the new data, so this
