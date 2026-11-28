@@ -19,7 +19,7 @@ import { loadInterviewers, pickInterviewer } from './interviewers.js';
 import { createSelfView } from './selfview.js';
 import { loadSets, loadQuestions, loadSettings, saveSettings, getApiKey, saveSession, readSavedSettings } from './storage.js';
 import { createMicChecker } from './miccheck.js';
-import { parseLink, studyHubPlanUrl, packStatus } from './packs.js';
+import { parseLink, studyHubPlanUrl, studyHubReturnUrl, practiceReport, packStatus } from './packs.js';
 import { ensurePack } from './review.js';
 import { setLinkedPlan } from './planlink.js';
 import {
@@ -80,7 +80,8 @@ export function initPractice(avatar) {
   let voice = { chunks: [], live: '', ms: 0, since: 0 }; // speech heard during the current answer
   let sessionStartedAt = 0; // when the whole session began (for the summary)
   let visit = null; // a link from Study Hub, for this page visit: { pack, planId, planProblem, setId, selectionPending }
-  let sessionLink = null; // the Study Hub plan the running (or just finished) session came from: { planId } or null
+  let sessionLink = null; // the Study Hub plan the running (or just finished) session came from: { planId, packKey } or null
+  let returnUrl = null; // after a linked session: where Back to study plan goes, with the practice report
   let listening = false;
   let onDeviceReady = false; // the on-device recogniser is switched on and works here
   let textBefore = '';
@@ -376,6 +377,7 @@ export function initPractice(avatar) {
     $('interview').hidden = true;
     $('finished').hidden = true;
     sessionLink = null; // a new setup is not the linked session any more
+    returnUrl = null;
     $('back-to-plan').hidden = true;
     phase = 'setup';
     refreshAnswerPanel();
@@ -434,7 +436,7 @@ export function initPractice(avatar) {
       session = createSession(questions);
       $('voice-note').textContent = describeVoice();
       sessionStartedAt = Date.now();
-      sessionLink = linkedStart && visit.planId ? { planId: visit.planId } : null;
+      sessionLink = linkedStart && visit.planId ? { planId: visit.planId, packKey: visit.pack.key } : null;
       if (linkedStart) visit.selectionPending = false; // the link's selection has been used; the next setup is the usual one
       answerVisible = options.showAnswer;
       recPanel.setMode(options.recording); // the setup choice (Off unless chosen for this session); it starts nothing
@@ -1085,9 +1087,10 @@ export function initPractice(avatar) {
     $('interview').hidden = true;
     $('finished-closing').textContent = $('interviewer-line').textContent;
     $('finished').hidden = false;
-    const backUrl = sessionLink && studyHubPlanUrl(sessionLink.planId); // configured origin + validated plan ID only
-    $('back-to-plan').hidden = !backUrl;
-    $('back-to-plan').dataset.url = backUrl || '';
+    // Configured origin + validated plan ID only, plus this session's counts so the plan can show it was practised
+    returnUrl = sessionLink && studyHubReturnUrl(sessionLink.planId, sessionLink.packKey, practiceReport(record));
+    $('back-to-plan').hidden = !returnUrl;
+    $('back-to-plan').dataset.url = returnUrl || '';
     const heading = $('finished-body').querySelector('h2');
     if (heading) { heading.tabIndex = -1; heading.focus(); }
 
@@ -1098,8 +1101,7 @@ export function initPractice(avatar) {
   // Back to the Study Hub plan this session came from. Leaving the page asks first if a recording is not saved or
   // downloaded (the existing beforeunload safeguard in recpanel.js), so a pending recording is never dropped silently.
   $('back-to-plan').addEventListener('click', () => {
-    const url = studyHubPlanUrl(sessionLink?.planId);
-    if (url) window.location.assign(url);
+    if (returnUrl) window.location.assign(returnUrl);
   });
 
   /* ---------- A link from Study Hub (pilot): ?pack=<key>&plan=<plan ID> ---------- */

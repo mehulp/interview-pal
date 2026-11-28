@@ -12,6 +12,7 @@
 //         address from the configured Study Hub origin: a web address is never taken from the link)
 import { normalize, newId, createSet } from './sets.js';
 import { clone } from './library.js';
+import { outcomeOf } from './history.js';
 
 // Where "Back to study plan" goes. Only these two origins are ever used (trusted configuration, never taken from a link):
 //   local   Study Hub's Vite dev server
@@ -152,6 +153,31 @@ export const isValidPlanId = (id) => typeof id === 'string' && UUID.test(id);
 // Where "Back to study plan" goes. Built from the trusted origin for this environment and a validated plan ID: nothing else.
 export function studyHubPlanUrl(planId, origin = studyHubOrigin()) {
   return isValidPlanId(planId) ? `${origin}/plans/${planId.toLowerCase()}` : null;
+}
+
+// What goes back to Study Hub about a finished linked session: counts only, never answers (Study Hub records it on the plan;
+// docs/study-hub-integration.md, "Practice results"). null when nothing was answered, so there is nothing worth recording.
+export function practiceReport(record) {
+  if (!record || !record.results?.length) return null;
+  const marks = (m) => record.results.filter((r) => r.mark === m).length;
+  const cap = (n) => Math.max(0, Math.min(100, n));
+  return {
+    session: String(record.id),
+    questions: cap(Math.max(record.total || 0, record.results.length)),
+    answered: cap(record.results.filter((r) => outcomeOf(r).key === 'answered').length),
+    got: cap(marks('got')),
+    partly: cap(marks('partly')),
+    missed: cap(marks('missed')),
+  };
+}
+
+// "Back to study plan" after a linked session: the plan's address, plus the practice report when there is one.
+export function studyHubReturnUrl(planId, packKey, report, origin = studyHubOrigin()) {
+  const base = studyHubPlanUrl(planId, origin);
+  if (!base || !report || !isValidPackKey(packKey)) return base;
+  const params = new URLSearchParams({ practised: packKey, session: report.session });
+  for (const k of ['questions', 'answered', 'got', 'partly', 'missed']) params.set(k, String(report[k]));
+  return `${base}?${params}`;
 }
 
 // Read a link's query string. Returns:

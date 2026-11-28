@@ -153,7 +153,10 @@ const tab = (p, n) => p.click(`.tabs button[data-screen="${n}"]`);
   await startAnswer(p); await p.fill('#answer', 'second'); await finish(p); await next(p);
   await p.waitForSelector('#finished:not([hidden])');
   check('the summary of the linked session shows Back to study plan', await vis(p, '#back-to-plan'));
-  check('its address is the configured Study Hub origin plus the validated plan ID', (await p.getAttribute('#back-to-plan', 'data-url')) === `${STUDY_HUB}/plans/${PLAN}`);
+  const back = new URL(await p.getAttribute('#back-to-plan', 'data-url'));
+  check('its address is the configured Study Hub origin plus the validated plan ID', `${back.origin}${back.pathname}` === `${STUDY_HUB}/plans/${PLAN}`);
+  check('it carries the practice report: pack, session, counts', back.searchParams.get('practised') === KEY && back.searchParams.get('answered') === '2' && back.searchParams.get('questions') === '2' && Boolean(back.searchParams.get('session')));
+  check('and never the answers themselves', !back.search.includes('first') && !back.search.includes('second'));
   const afterSettings = JSON.parse(await settings(p));
   check('starting the linked session did not save the pack as the usual selection', JSON.stringify(afterSettings.practiceSets) === JSON.stringify(settingsBefore.practiceSets));
   check('History has the session', JSON.parse(await p.evaluate(() => localStorage.getItem('interviewpal.history'))).length === 1);
@@ -172,8 +175,8 @@ const tab = (p, n) => p.click(`.tabs button[data-screen="${n}"]`);
   await p.fill('#opt-count', '1'); await p.click('#start-btn'); await ready(p);
   await startAnswer(p); await p.fill('#answer', 'x'); await finish(p); await next(p); await p.waitForSelector('#finished:not([hidden])');
   await p.click('#back-to-plan');
-  await p.waitForURL(`${STUDY_HUB}/plans/${PLAN}`);
-  check('Back to study plan goes to the plan on the Study Hub origin', p.url() === `${STUDY_HUB}/plans/${PLAN}` && (await vis(p, '#plan')));
+  await p.waitForURL((u) => u.href.startsWith(`${STUDY_HUB}/plans/${PLAN}`));
+  check('Back to study plan goes to the plan on the Study Hub origin', p.url().startsWith(`${STUDY_HUB}/plans/${PLAN}?practised=`) && (await vis(p, '#plan')));
   await p.context().close();
 }
 
@@ -195,8 +198,8 @@ const tab = (p, n) => p.click(`.tabs button[data-screen="${n}"]`);
   check('the recording is still there to save or download', await vis(p, '#rec-indicator'));
   p.once('dialog', (d) => d.accept());
   await p.click('#back-to-plan');
-  await p.waitForURL(`${STUDY_HUB}/plans/${PLAN}`);
-  check('after the person accepts, it leaves', p.url() === `${STUDY_HUB}/plans/${PLAN}`);
+  await p.waitForURL((u) => u.href.startsWith(`${STUDY_HUB}/plans/${PLAN}`));
+  check('after the person accepts, it leaves', p.url().startsWith(`${STUDY_HUB}/plans/${PLAN}`));
   await p.context().close();
 }
 

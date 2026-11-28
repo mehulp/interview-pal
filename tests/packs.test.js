@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PACKS, PACK_KEYS, isValidPackKey, getPack, isValidPlanId, studyHubPlanUrl, parseLink, findPackSet, studyHubOrigin, STUDY_HUB_ORIGINS, questionHash, planPack, packStatus, applyPack } from '../src/packs.js';
+import { PACKS, PACK_KEYS, isValidPackKey, getPack, isValidPlanId, studyHubPlanUrl, parseLink, findPackSet, studyHubOrigin, STUDY_HUB_ORIGINS, questionHash, planPack, packStatus, applyPack, practiceReport, studyHubReturnUrl } from '../src/packs.js';
 import { normalize } from '../src/sets.js';
 
 const PLAN = '7e610b8f-3755-44a7-97fe-74fbdc36323a';
@@ -188,4 +188,32 @@ test('a set with the pack\'s name but no key is adopted and only its missing que
   const r = applyPack(sets, hashing);
   assert.equal(r.status, 'adopted'); assert.equal(r.sets.length, 1); assert.equal(r.sets[0].packKey, hashing.key);
   assert.equal(r.sets[0].questions.length, 7); assert.equal(r.sets[0].questions[0].answer, 'MINE');
+});
+
+/* ---------- Practice results back to Study Hub ---------- */
+
+const rec = (results, total = 6) => ({ id: 'abc123xyz9', total, results });
+const res = (over = {}) => ({ question: 'Q', answer: 'Some words', skipped: false, timedOut: false, incomplete: false, mark: '', ...over });
+
+test('practiceReport: counts only, and null when nothing was answered', () => {
+  assert.equal(practiceReport(rec([])), null);
+  assert.equal(practiceReport(null), null);
+  const report = practiceReport(rec([res({ mark: 'got' }), res({ mark: 'partly' }), res({ skipped: true, answer: '' }), res({ mark: 'missed' }), res({ answer: '' })]));
+  assert.deepEqual(report, { session: 'abc123xyz9', questions: 6, answered: 3, got: 1, partly: 1, missed: 1 });
+  assert.ok(!JSON.stringify(report).includes('Some words'), 'no answer text goes back');
+});
+
+test('studyHubReturnUrl: the plan address, with the report when there is one', () => {
+  const plan = '3f1c2b6e-8a9d-4e1f-9b2c-1d2e3f4a5b6c';
+  const origin = 'https://hub.example';
+  assert.equal(studyHubReturnUrl(plan, 'system-design-week-1', null, origin), `${origin}/plans/${plan}`);
+  const url = new URL(studyHubReturnUrl(plan, 'system-design-week-1', practiceReport(rec([res({ mark: 'got' })])), origin));
+  assert.equal(url.origin + url.pathname, `${origin}/plans/${plan}`);
+  assert.equal(url.searchParams.get('practised'), 'system-design-week-1');
+  assert.equal(url.searchParams.get('session'), 'abc123xyz9');
+  assert.equal(url.searchParams.get('answered'), '1');
+  assert.equal(url.searchParams.get('got'), '1');
+  // An unknown pack or a bad plan ID: no report (and no address at all for a bad plan ID)
+  assert.equal(studyHubReturnUrl(plan, 'nope', practiceReport(rec([res()])), origin), `${origin}/plans/${plan}`);
+  assert.equal(studyHubReturnUrl('not-a-uuid', 'system-design-week-1', practiceReport(rec([res()])), origin), null);
 });
