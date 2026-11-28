@@ -536,8 +536,8 @@
     <section class="card" aria-label="Backup">
       <h2>Backup (all sets)</h2>
       <p class="hint">
-        Save all your sets to a file, or restore them from one. The file contains your notes,
-        so keep it private and do not put it in the git repository.
+        Save all your sets to a file, or restore them from one. Your questions live only in this browser,
+        so export now and then to keep a copy. The file contains your notes, so keep it private.
       </p>
       <button type="button" class="big" id="export-btn">Export all sets</button>
       <p class="hint spaced-top">Restore from a sets file made by Export all sets (sets with the same name are merged, and questions that already exist in a set are skipped):</p>
@@ -573,7 +573,7 @@
     </section>
   </main>
 
-  <!-- Settings screen: API key and model for Coach mode -->
+  <!-- Settings screen: appearance, microphone check, and the API key and model for Coach mode -->
   <main class="app-main single" id="screen-settings" hidden>
     <section class="card" aria-label="Appearance">
       <h2>Appearance</h2>
@@ -583,6 +583,19 @@
         <div class="theme-grid" id="theme-grid"></div>
         <p class="status" id="theme-status" aria-live="polite"></p>
       </fieldset>
+    </section>
+
+    <section class="card" aria-label="Microphone check">
+      <h2>Microphone check</h2>
+      <p class="hint">
+        Speech recognition works best with a clear, steady voice level. Press the button and speak normally for a few seconds.
+        It shows which microphone is in use and how loud you are. Nothing is recorded.
+        It tests the microphone chosen on the Interview screen.
+      </p>
+      <button type="button" class="big" id="mic-check-btn">Start microphone check</button>
+      <div class="meter" aria-hidden="true"><div class="meter-fill" id="mic-meter"></div></div>
+      <p class="status" id="mic-check-status" aria-live="polite"></p>
+      <ul id="mic-check-advice"></ul>
     </section>
 
     <section class="card" aria-label="Coach mode settings">
@@ -608,17 +621,6 @@
       <div class="buttons">
         <button type="button" class="small" id="model-reset">Use the default model</button>
       </div>
-
-      <h2 class="spaced">Microphone check</h2>
-      <p class="hint">
-        Speech recognition works best with a clear, steady voice level. Press the button and speak normally for a few seconds.
-        It shows which microphone is in use and how loud you are. Nothing is recorded.
-        It tests the microphone chosen on the Interview screen.
-      </p>
-      <button type="button" class="big" id="mic-check-btn">Start microphone check</button>
-      <div class="meter" aria-hidden="true"><div class="meter-fill" id="mic-meter"></div></div>
-      <p class="status" id="mic-check-status" aria-live="polite"></p>
-      <ul id="mic-check-advice"></ul>
 
       <h2 class="spaced">Test it</h2>
       <p class="hint">Sends one tiny request to Anthropic to check that the key and model work. It costs a fraction of a cent.</p>

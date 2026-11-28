@@ -127,7 +127,7 @@ export async function renderRecordingsCard(container) {
 
   const parts = [el('h2', { textContent: 'Recordings' })];
   if (!attempts.length) {
-    parts.push(el('p', { className: 'hint', textContent: 'No saved recordings yet. On the Interview tab, press Record while you answer, then Save.' }));
+    parts.push(el('p', { className: 'hint', textContent: 'No saved recordings yet. Choose Audio under Recording before you start an answer, then press Save after it.' }));
   } else {
     const mb = (totals.bytes / (1024 * 1024)).toFixed(1);
     parts.push(el('p', { className: 'hint', textContent: `${totals.count} recording(s), about ${mb} MB, kept in this browser at this address only.` }));

@@ -50,7 +50,7 @@ export const hasFilters = ({ search = '', topic = '', level = '' } = {}) => Bool
 
 // What to tell the person about the list
 export function describeMatches({ total, shown, filtered }) {
-  if (!total) return 'No questions in this set yet.';
+  if (!total) return 'No questions in this set yet. Add one, or import your notes.';
   if (!filtered) return `${total} question${total === 1 ? '' : 's'}`;
   if (!shown) return 'No questions match these filters.';
   return `${shown} of ${total} match`;

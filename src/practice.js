@@ -496,12 +496,14 @@ export function initPractice(avatar) {
     const reviewing = phase === 'review';
     // Roomy screens (the two-column layout) show the reference above the response, both at once. Narrow screens
     // use tabs, to save height. What counts as shown is what is really on screen, so it depends on which.
-    const tabs = Boolean(q) && answerVisible && live && !roomy();
-    const show = Boolean(q) && answerVisible && live && (roomy() || replyTab === 'reference');
+    // The reference appears only once the question has been asked, never while the interviewer is still asking it.
+    const withReference = Boolean(q) && answerVisible && live && phase !== 'asking';
+    const tabs = withReference && !roomy();
+    const show = withReference && (roomy() || replyTab === 'reference');
     $('answer-area').hidden = reviewing;
     $('review').hidden = !reviewing;
     $('reply-tabs').hidden = !tabs;
-    $('response-title').hidden = !(Boolean(q) && answerVisible && live && roomy()); // the stacked panels are each labelled
+    $('response-title').hidden = !(withReference && roomy()); // the stacked panels are each labelled
     $('model-answer').hidden = !show;
     $('response-panel').hidden = tabs && replyTab === 'reference';
     $('model-answer').setAttribute('role', tabs ? 'tabpanel' : 'region');
@@ -518,13 +520,13 @@ export function initPractice(avatar) {
       // "Viewed" means actually on screen: the Reference panel open, while the answer is still being given.
       // Having the reference available but never opened does not count; once seen, it stays recorded.
       // (The reference in the review, after the answer was handed in, never counts: see showReview.)
-      if (phase === 'asking' || phase === 'ready' || phase === 'answering') answerShownNow = true;
+      if (phase === 'ready' || phase === 'answering') answerShownNow = true;
     }
     const toggle = $('answer-toggle');
     toggle.textContent = answerVisible ? 'Hide answer' : 'Show answer';
     toggle.setAttribute('aria-pressed', String(answerVisible));
     toggle.hidden = reviewing;
-    toggle.disabled = !(phase === 'asking' || phase === 'ready' || phase === 'answering');
+    toggle.disabled = !(phase === 'ready' || phase === 'answering');
   }
 
   $('answer-toggle').addEventListener('click', () => {

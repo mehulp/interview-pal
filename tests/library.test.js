@@ -52,7 +52,7 @@ test('clearing the filters restores the saved order, and filtering never changes
 });
 
 test('the match line says what is showing', () => {
-  assert.equal(describeMatches({ total: 0, shown: 0, filtered: false }), 'No questions in this set yet.');
+  assert.equal(describeMatches({ total: 0, shown: 0, filtered: false }), 'No questions in this set yet. Add one, or import your notes.');
   assert.equal(describeMatches({ total: 4, shown: 4, filtered: false }), '4 questions');
   assert.equal(describeMatches({ total: 4, shown: 2, filtered: true }), '2 of 4 match');
   assert.equal(describeMatches({ total: 4, shown: 0, filtered: true }), 'No questions match these filters.');

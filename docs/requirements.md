@@ -861,6 +861,36 @@ A local pilot, frontend only in both apps. InterviewPal must keep working exactl
 - **Later, not now:** AI-generated sets, syncing practice results back to Study Hub, and sharing between accounts. (Several packs per plan, chosen in the plan form, is built.)
 - **Checked** with `tests/packs.test.js` and `tests/browser/studyhub-link.mjs`, including a full round trip with a Study Hub dev server. Study Hub's sign-in was mocked (see the report), not a real account.
 
+## Launch preparation (unreleased)
+
+Agreed with the owner after a review of both apps as a new learner (28 Nov 2026), before the public reveal. Work happens on the `launch-prep` branch, one small commit per step.
+
+### Phase 1: quick fixes (built)
+
+- The Recordings card no longer mentions a Record button (recording starts with Start answer); it says to choose Audio under Recording, then Save.
+- The Backup card is written for any user: questions live only in this browser, so export now and then; the file holds your notes, so keep it private.
+- An empty set says so once (the count line), not twice.
+- Settings: the microphone check is its own card, before the Coach (AI) card, since it is about speaking, not AI.
+- Guided rehearsal: the reference answer appears once the question has been asked (Ready), never while the interviewer is still asking it. The Show/Hide answer button works from Ready.
+
+### Phase 2: one look across both apps
+
+InterviewPal and Study Hub share one look so moving between them feels like one product family. The colour themes already match (same four palettes, same values). Also shared:
+
+- **Font:** the system font in both (`system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`). No web font is loaded, so neither app contacts another server for it.
+- **Shapes:** controls (buttons, inputs, selects) have 8px corners, cards 12px; cards have a 1px border and the same light shadow.
+- **Buttons:** primary is filled with the accent colour, secondary is outlined and turns to the accent on hover; button text is semi-bold (600).
+- **Focus ring:** 3px in the theme's focus colour, 2px from the element.
+- **Header:** a white bar with a bottom border; on the left an accent-coloured icon, the app name in bold text colour and a one-line subtitle; on the right the navigation, with the current page tinted and underlined.
+- Base text sizes stay different on purpose: InterviewPal's practice screen is read at arm's length (16px); Study Hub is a denser library (14px).
+- The values are listed in `docs/study-hub-integration.md` ("Shared look"), so both repos keep them in step.
+
+### Phase 3: learner features
+
+- **Question packs on the Questions tab.** A **Question packs** card lists every curated pack (name, goal, number of questions, about how long) and the demo set. Each has one button: **Add** (installs it as a set, exactly as the Study Hub link does), then **Practise** (opens setup with only that set ticked, like Practise this set). A pack with a newer version shows **Update** (same rules as the link's update: no silent writes, edits kept). The card replaces the old demo card. A new user's setup screen points to it ("Add a ready-made pack, or your own questions").
+- **One-click start from a Study Hub link.** When the pack is not in the library yet, the banner's main button is **Add and start practising**: it adds the pack and ticks only that set (for this visit), so Start is one more click. The rest of the setup is unchanged and still the person's choice.
+- **Practise weak questions.** The History tab's Progress card offers **Practise weak questions** when there are any: questions whose **latest** result in History needs another look: self-marked Missed or Partly, a Coach score of 5 or less (the existing `isWeak` rule), skipped, or timed out with no response. A question answered well since then drops off the list. Only questions still in the library count (matched by text). It opens setup with those questions as a temporary set for this visit (never saved, nothing added to the library), up to 10, weakest topics first. Rules live in `src/progress.js` and are tested.
+
 ## Acceptance criteria for v1
 
 - With no API key, load a .docx with 10 questions, review the extracted pairs, and run a Practice session with difficulty, timer and order.

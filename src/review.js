@@ -172,9 +172,6 @@ function renderList() {
     rows.unshift(el('li', {}, [row]));
   }
   $('q-list').replaceChildren(...rows);
-  if (!set.questions.length && mode !== 'add') {
-    $('q-list').append(el('li', { className: 'hint', textContent: 'No questions in this set yet. Add one, or import your notes.' }));
-  }
 }
 
 function renderDetail() {
