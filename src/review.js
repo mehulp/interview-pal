@@ -16,7 +16,7 @@ import {
   previewImport, importCounts, commitImport, draftAsText,
 } from './library.js';
 import { DEMO_EXPORT, DEMO_SET_NAME } from './demoset.js';
-import { PACKS, PACK_KEYS, getPack, applyPack, packStatus, studyHubPlanUrl } from './packs.js';
+import { PACKS, PACK_KEYS, getPack, applyPack, packStatus, studyHubOrigin, studyHubPlanUrl } from './packs.js';
 import { onLinkedPlanChange, getLinkedPlan } from './planlink.js';
 
 const $ = (id) => document.getElementById(id);
@@ -738,6 +738,9 @@ function packEntries() {
   entries.push({ key: 'demo', name: DEMO_SET_NAME, goal: 'Behavioural and leadership questions for engineering managers, with model answers.', count: DEMO_COUNT, minutes: 0, state: demo ? 'ready' : 'missing', setId: demo?.id });
   return entries;
 }
+
+// The Study Hub address for this environment (local when InterviewPal runs locally), the same trusted origin as Back to study plan
+$('study-hub-link').href = `${studyHubOrigin()}/welcome`;
 
 function renderPacks() {
   const rows = packEntries().map((entry) => {
