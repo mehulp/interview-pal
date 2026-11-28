@@ -6,9 +6,9 @@
 
 **Pairs with [Study Hub](https://github.com/mehulp/study-hub)** ([live](https://study-hub.mehul-patankar.workers.dev)): a study planner whose curated tracks come with InterviewPal practice packs. A plan's Practise button opens the matching pack here, and Back to study plan records how the session went on the plan (counts only, never your answers). InterviewPal works fully on its own as well.
 
-[![Walkthrough video: a Study Hub track, a practice session in InterviewPal, and the result back on the plan](https://study-hub.mehul-patankar.workers.dev/demo-poster.jpg)](https://study-hub.mehul-patankar.workers.dev/demo.mp4)
+https://github.com/user-attachments/assets/ecff4152-4d49-40de-9a09-68ed35ca8bb6
 
-_A 75-second captioned walkthrough of the two apps together (the video lives on Study Hub's site)._
+_A 75-second captioned walkthrough of the two apps together._
 
 Practice mode works straight away, with no account and no key. Coach mode needs your own Anthropic API key: paste it in Settings and it stays in your browser (it is never in this repository). Your questions and history are saved in your browser only.
 
