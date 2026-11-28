@@ -2,6 +2,16 @@
 
 All notable changes to InterviewPal. Dates are when the work was finished.
 
+## Unreleased (launch preparation, 28 Nov 2026)
+
+- **Question packs** on the Questions tab: every curated pack and the demo set, with Add, then Practise (and Update when a pack improves). Five new packs, drafts awaiting review: Caching, Message Queues, Rate Limiting, STAR Stories and Engineering Leadership.
+- **Practise weak questions** from History: the questions your latest answer was weak on become a temporary choice in setup, for this visit only.
+- **One click from a Study Hub link:** Add and start practising (or Start practising when the pack is already there).
+- **Practice results go back to Study Hub:** Back to study plan carries the session's counts (never your answers), and the plan shows how each pack has been practised.
+- **One look with Study Hub:** the system font, Study Hub's header layout, semi-bold buttons, matching corners, shadows and focus ring, and theme-coloured ticks and links.
+- Guided rehearsal shows the reference answer once the question has been asked. The microphone check has its own card in Settings. Wording fixes on the Recordings and Backup cards; an empty set says so once.
+- Tidy-up: a dead function and needless exports removed, and a duplicate test.
+
 ## Unreleased (Study Hub link)
 
 - **Open a Study Hub plan's practice pack:** a link like `?pack=system-design-week-1&plan=<id>` opens setup with the curated **System Design — Week 1** pack (six questions on consistent hashing and the CAP theorem) ticked for that visit only. One click adds the pack to your library (safe to repeat; your edits are kept). You still choose Guided or Mock and press Start.
