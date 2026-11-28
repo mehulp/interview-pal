@@ -36,7 +36,7 @@ const tab = (p, n) => p.click(`.tabs button[data-screen="${n}"]`);
 {
   const p = await newPage(b);
   await open(p);
-  check('the banner says what the link asked for and offers one button to add the set', (await banner(p)).includes('"System Design — Week 1"') && (await vis(p, '#link-add-pack')), await banner(p));
+  check('the banner says what the link asked for and offers Add and start practising, or Add only', (await banner(p)).includes('"System Design — Week 1"') && (await vis(p, '#link-add-start')) && (await vis(p, '#link-add-pack')) && !(await vis(p, '#link-start')), await banner(p));
   check('nothing was added by opening the link', (await sets(p)).length === 1 && (await sets(p))[0].questions.length === 0);
   check('Start is off until there are questions (as in any fresh install)', await p.locator('#start-btn').isDisabled());
   const settingsBefore = await settings(p);
@@ -44,7 +44,7 @@ const tab = (p, n) => p.click(`.tabs button[data-screen="${n}"]`);
   const s = await sets(p);
   check('one click adds one set with the six questions and remembers the pack key', s.length === 2 && s[1].name === 'System Design — Week 1' && s[1].packKey === KEY && s[1].questions.length === 6 && s[1].questions.every((x) => x.id && x.answer));
   check('only the pack is ticked, and Start is on', (await ticked(p)).join() === 'System Design — Week 1' && !(await p.locator('#start-btn').isDisabled()));
-  check('the banner now says it is ticked for this visit and that the person still chooses and starts', (await banner(p)).includes('ticked for this visit') && (await banner(p)).includes('press Start') && !(await vis(p, '#link-add-pack')));
+  check('the banner now says it is ticked for this visit and offers Start practising (nothing started yet)', (await banner(p)).includes('ticked for this visit') && (await vis(p, '#link-start')) && !(await vis(p, '#link-add-pack')) && !(await vis(p, '#link-add-start')));
   check('the usual selection was not saved by this (settings unchanged)', (await settings(p)) === settingsBefore);
   check('Guided rehearsal / Mock interview is still the person\'s choice: no session started, no media asked for', (await vis(p, '#preset-guided')) && !(await vis(p, '#interview')) && (await stats(p)).gum === 0);
   await tab(p, 'questions');
@@ -138,6 +138,27 @@ const tab = (p, n) => p.click(`.tabs button[data-screen="${n}"]`);
   await startAnswer(p); await p.fill('#answer', 'x'); await finish(p); await next(p);
   await p.waitForSelector('#finished:not([hidden])');
   check('with a bad plan ID there is no Back to study plan button', !(await vis(p, '#back-to-plan')));
+  await p.context().close();
+}
+
+/* ===== 6b. One click: Add and start practising ===== */
+{
+  const p = await newPage(b);
+  await stub(p);
+  await open(p);
+  await p.click('#link-add-start');
+  await p.waitForSelector('#interview:not([hidden])');
+  const s = await sets(p);
+  check('Add and start practising adds the pack and starts the interview on it', s.some((x) => x.packKey === KEY) && (await vis(p, '#interview')));
+  await p.context().close();
+}
+{
+  const p = await newPage(b);
+  await stub(p);
+  await open(p); await addPack(p);
+  await p.click('#link-start');
+  await p.waitForSelector('#interview:not([hidden])');
+  check('Start practising in the banner starts the interview', await vis(p, '#interview'));
   await p.context().close();
 }
 
@@ -333,7 +354,7 @@ const tab = (p, n) => p.click(`.tabs button[data-screen="${n}"]`);
   check('a newer version is announced, with what it would do, and nothing changed yet', (await banner(p)).includes('newer version') && (await banner(p)).includes('1 new question and 1 improved') && (await banner(p)).includes('1 you edited will stay') && (await text(p, '#link-add-pack')) === 'Update this question set');
   const before = JSON.stringify(await sets(p));
   check('opening it changed nothing in the library', before === JSON.stringify(await sets(p)));
-  await p.click('#link-add-pack'); await p.waitForFunction(() => document.getElementById('link-notice-text').textContent.includes('Choose Guided'));
+  await p.click('#link-add-pack'); await p.waitForFunction(() => document.getElementById('link-notice-text').textContent.includes('Start now with your usual settings'));
   const set = (await sets(p)).find((x) => x.packKey === 'system-design-consistent-hashing');
   const q = (id) => set.questions.find((x) => x.packQuestionId === id);
   check('Update: the new question is added, the untouched one refreshed', q('ch-hotkey') && q('ch-skew').answer !== 'OLD SHIPPED ANSWER');

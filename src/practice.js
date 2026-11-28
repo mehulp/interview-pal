@@ -1105,9 +1105,12 @@ export function initPractice(avatar) {
   });
 
   /* ---------- A link from Study Hub (pilot): ?pack=<key>&plan=<plan ID> ---------- */
-  const notice = (text, { addButton = false } = {}) => {
+  // The banner. Its buttons: start (the pack is in the library), add-and-start (it is not yet), add or update only.
+  const notice = (text, { addButton = false, startButton = false, addStartButton = false } = {}) => {
     $('link-notice-text').textContent = text;
     $('link-add-pack').hidden = !addButton;
+    $('link-start').hidden = !startButton;
+    $('link-add-start').hidden = !addStartButton;
     $('link-notice').hidden = !text;
   };
   $('link-dismiss').addEventListener('click', () => notice(''));
@@ -1133,38 +1136,47 @@ export function initPractice(avatar) {
     const note = planProblem ? ' The plan in the link was not valid, so there will be no Back to study plan button.' : '';
     const button = $('link-add-pack');
     if (state === 'ready') {
-      notice(`Opened from your Study Hub plan: "${pack.name}" is ticked for this visit. Choose Guided rehearsal or Mock interview, then press Start.${note}`);
+      notice(`Opened from your Study Hub plan: "${pack.name}" is ticked for this visit. Start now with your usual settings, or change them below first.${note}`, { startButton: true });
     } else if (state === 'update') {
       const bits = [plan.add.length && `${plan.add.length} new question${plan.add.length === 1 ? '' : 's'}`, plan.refresh.length && `${plan.refresh.length} improved`].filter(Boolean).join(' and ');
       const kept = plan.keptEdited.length ? ` ${plan.keptEdited.length} you edited will stay exactly as you wrote ${plan.keptEdited.length === 1 ? 'it' : 'them'}.` : '';
-      notice(`"${pack.name}" is ticked for this visit. A newer version of this pack is available (${bits}). Updating never overwrites your edits or brings back what you deleted.${kept}${note}`, { addButton: true });
+      notice(`"${pack.name}" is ticked for this visit. A newer version of this pack is available (${bits}). Updating never overwrites your edits or brings back what you deleted.${kept}${note}`, { addButton: true, startButton: true });
       button.textContent = 'Update this question set';
     } else if (state === 'adoptable') {
-      notice(`This link practises "${pack.name}". You already have a set with that name that is not linked to the pack yet: adding it links it and fills in any missing questions, and keeps everything you wrote.${note}`, { addButton: true });
-      button.textContent = 'Add this question set';
+      notice(`This link practises "${pack.name}". You already have a set with that name that is not linked to the pack yet: adding it links it and fills in any missing questions, and keeps everything you wrote.${note}`, { addButton: true, addStartButton: true });
+      button.textContent = 'Add only';
     } else {
-      notice(`This link practises "${pack.name}" (${pack.questions.length} questions, about ${pack.estimatedMinutes} minutes), which is not in your question library yet. Add it with one click, then choose how to practise.${note}`, { addButton: true });
-      button.textContent = 'Add this question set';
+      notice(`This link practises "${pack.name}" (${pack.questions.length} questions, about ${pack.estimatedMinutes} minutes). It is added to your question library when you start, or with Add only if you want to change the settings below first.${note}`, { addButton: true, addStartButton: true });
+      button.textContent = 'Add only';
     }
     $('setup-back').hidden = !studyHubPlanUrl(visit.planId); // a valid plan ID in the link: offer the way back
     renderSetChoices();
     refreshSetup();
   }
 
-  $('link-add-pack').addEventListener('click', () => {
-    if (!visit || $('link-add-pack').disabled) return;
-    $('link-add-pack').disabled = true; // a second click while this runs does nothing (and doing it twice would not duplicate anyway)
-    try {
-      const result = ensurePack(visit.pack.key, { update: true });
-      if (result.status === 'failed') {
-        notice('This could not be saved: this browser could not store the question set (storage may be blocked or full). Nothing was changed.', { addButton: true });
-        return;
-      }
-      renderLinkNotice();
-    } finally {
-      $('link-add-pack').disabled = false;
+  // Add (or update) the linked pack. Returns true when it is in the library afterwards.
+  function addLinkedPack() {
+    const result = ensurePack(visit.pack.key, { update: true });
+    if (result.status === 'failed') {
+      notice('This could not be saved: this browser could not store the question set (storage may be blocked or full). Nothing was changed.', { addButton: true });
+      return false;
     }
+    renderLinkNotice();
+    return true;
+  }
+  // Start with whatever the setup below says (the pack is ticked for this visit). Same checks as the Start button.
+  function startLinked() {
+    if ($('start-btn').disabled) { $('start-btn').scrollIntoView({ block: 'center' }); return; } // its hint says why
+    $('start-btn').click();
+  }
+  const once = (id, fn) => $(id).addEventListener('click', () => {
+    if (!visit || $(id).disabled) return;
+    $(id).disabled = true; // a second click while this runs does nothing (and adding twice would not duplicate anyway)
+    try { fn(); } finally { $(id).disabled = false; }
   });
+  once('link-add-pack', addLinkedPack);
+  once('link-add-start', () => { if (addLinkedPack()) startLinked(); });
+  once('link-start', startLinked);
 
   // Read the address. An unknown pack changes nothing. A link that arrives during a session never touches it.
   function applyLink(search) {
