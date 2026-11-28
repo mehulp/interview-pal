@@ -1,7 +1,9 @@
 // Progress view (History tab): trend chart, sessions per day, weak-topics heat map and streak.
 // Drawn with plain SVG and CSS, no chart library. All text is set with textContent.
 // Colours come from the theme through CSS classes (see "Progress view" in styles.css), not from here.
-import { trendPoints, sessionsPerDay, topicHeat, streak } from './progress.js';
+import { trendPoints, sessionsPerDay, topicHeat, streak, weakQuestions } from './progress.js';
+import { loadSets } from './storage.js';
+import { setFocus } from './focus.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -106,6 +108,20 @@ export function renderProgress(container, history) {
       ? `Practise today to keep it going. Your longest streak is ${s.longest} day(s).`
       : `Your longest streak is ${s.longest} day(s). A day counts when you finish at least one session.`,
   }));
+
+  // Practise again what went badly last time: a temporary selection for the Interview tab (never saved)
+  const weak = weakQuestions(history, loadSets());
+  if (weak.length) {
+    const go = el('button', { type: 'button', className: 'small primary', id: 'practise-weak', textContent: 'Practise weak questions' });
+    go.addEventListener('click', () => {
+      setFocus('Weak questions', weak);
+      document.querySelector('.tabs [data-screen="practice"]').click();
+    });
+    parts.push(el('div', { className: 'weak-row' }, [
+      el('p', { className: 'hint', textContent: `${weak.length} question${weak.length === 1 ? '' : 's'} to practise again: your latest answer was marked Missed or Partly, scored low, skipped or ran out of time.` }),
+      go,
+    ]));
+  }
 
   const points = trendPoints(history);
   parts.push(el('h3', { textContent: 'Score and self-mark trend' }));

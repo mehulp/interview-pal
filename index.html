@@ -63,7 +63,7 @@
           <div id="set-choices"></div>
         </fieldset>
         <p class="hint" id="available" aria-live="polite"></p>
-        <p class="hint" id="questions-link-row" hidden><a href="#" id="to-questions">Go to Questions to add some</a></p>
+        <p class="hint" id="questions-link-row" hidden><a href="#" id="to-questions">Add a ready-made question pack, or your own questions</a></p>
         <div class="form-grid">
           <label class="field">Number of questions
             <input type="number" id="opt-count" min="1" max="200">
@@ -390,19 +390,13 @@
       <span>You opened InterviewPal from a Study Hub plan.</span>
       <button type="button" class="small" id="back-to-plan-q">Back to study plan</button>
     </div>
-    <!-- Demo card: first on the screen. Once the demo set exists it becomes the one-line note below. -->
-    <section class="card" id="demo-card" aria-label="Demo questions" hidden>
-      <h2>New here? Try the demo</h2>
-      <div id="demo-intro">
-        <p class="hint">Adds about 20 sample questions to a separate set called Demo: Engineering Manager. It won't change the set you have open.</p>
-        <button type="button" class="big secondary" id="demo-btn">Try the demo</button>
-      </div>
-      <div id="demo-done" hidden>
-        <p class="status" id="demo-status"></p>
-        <button type="button" class="big secondary" id="demo-open" hidden>Open demo set</button>
-      </div>
+    <!-- Question packs: the curated packs and the demo set, first on the screen. Add one, then Practise it. -->
+    <section class="card" id="packs-card" aria-label="Question packs">
+      <h2>Question packs</h2>
+      <p class="hint">Ready-made questions with reference answers. Adding a pack makes an ordinary set you can edit; Practise opens the Interview tab with only that set ticked.</p>
+      <ul class="pack-list" id="pack-list"></ul>
+      <p class="status" id="packs-status" aria-live="polite"></p>
     </section>
-    <p class="hint demo-note" id="demo-note" aria-live="polite" hidden></p>
 
     <!-- The library: a set selector and actions, a searchable list, and the selected question's detail -->
     <section class="card library" id="library" aria-label="Question library">

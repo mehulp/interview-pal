@@ -96,3 +96,29 @@ export function streak(history, now = Date.now()) {
   }
   return { current, longest, practisedToday: days.has(today) };
 }
+
+// Questions to practise again: the ones whose LATEST result needs another look (self-marked Missed or Partly, a low Coach
+// score, skipped, or timed out with no response). A question answered well since then drops off. Only questions still in
+// the library count (matched by text, ignoring case and spaces), and the library's own copy is returned (so the current
+// reference answer is used). Most recent first, at most `limit`.
+//   history: sessions, newest first (as saved).  sets: the library's sets.
+export function weakQuestions(history, sets, limit = 10) {
+  const norm = (text) => String(text || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  const library = new Map();
+  for (const set of sets) for (const q of set.questions) if (!library.has(norm(q.question))) library.set(norm(q.question), { ...q, set: set.name });
+  const latest = new Map(); // question -> its newest result
+  for (const session of history) {
+    for (const r of [...(session.results || [])].reverse()) { // later in a session = newer
+      if (r.incomplete) continue; // never scored, so it says nothing either way
+      const key = norm(r.question);
+      if (!latest.has(key)) latest.set(key, r);
+    }
+  }
+  const needsWork = (r) => isWeak(r) || r.skipped || (r.timedOut && !String(r.answer || '').trim());
+  const out = [];
+  for (const [key, r] of latest) {
+    if (out.length >= limit) break;
+    if (needsWork(r) && library.has(key)) out.push(library.get(key));
+  }
+  return out;
+}

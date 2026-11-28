@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dayKey, trendPoints, sessionsPerDay, topicHeat, streak, NO_TOPIC } from '../src/progress.js';
+import { dayKey, trendPoints, sessionsPerDay, topicHeat, streak, weakQuestions, NO_TOPIC } from '../src/progress.js';
 
 const at = (y, m, d, h = 10) => new Date(y, m - 1, d, h).getTime();
 // Saved results always have score and mark filled in (see cleanResult in history.js)
@@ -81,4 +81,23 @@ test('incomplete answers do not appear in the weak-topics heat map or the trend'
   const heat = topicHeat(history);
   assert.deepEqual(heat.map((t) => [t.topic, t.weak, t.answered]), [['A', 0, 1]]);
   assert.equal(trendPoints(history)[0].coach, 80); // the average is of the handed-in answer alone
+});
+
+/* ---------- Weak questions to practise again ---------- */
+
+test('weakQuestions: the latest result decides, only library questions, newest first', () => {
+  const r = (question, over = {}) => ({ question, answer: 'words', skipped: false, timedOut: false, incomplete: false, mark: '', score: null, ...over });
+  const history = [ // newest first
+    { results: [r('B?', { mark: 'got' }), r('C?', { mark: 'missed' }), r('Gone?', { mark: 'missed' })] },
+    { results: [r('A?', { mark: 'partly' }), r('B?', { mark: 'missed' }), r('D?', { skipped: true, answer: '' }), r('E?', { timedOut: true, answer: '' }), r('F?', { incomplete: true, mark: 'missed' })] },
+  ];
+  const sets = [{ name: 'S1', questions: [{ question: 'a?', answer: 'ref A' }, { question: 'B?' }, { question: 'C?' }, { question: 'D?' }, { question: 'E?' }, { question: 'F?' }] }];
+  const out = weakQuestions(history, sets);
+  // Newest first (within a session, later answers are newer). B was answered well since; Gone? is not in the library;
+  // F was never scored.
+  assert.deepEqual(out.map((q) => q.question), ['C?', 'E?', 'D?', 'a?']);
+  assert.equal(out[3].answer, 'ref A'); // the library's copy
+  assert.equal(out[0].set, 'S1');
+  assert.equal(weakQuestions(history, sets, 2).length, 2);
+  assert.deepEqual(weakQuestions([], sets), []);
 });

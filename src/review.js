@@ -16,7 +16,7 @@ import {
   previewImport, importCounts, commitImport, draftAsText,
 } from './library.js';
 import { DEMO_EXPORT, DEMO_SET_NAME } from './demoset.js';
-import { getPack, applyPack, studyHubPlanUrl } from './packs.js';
+import { PACKS, PACK_KEYS, getPack, applyPack, packStatus, studyHubPlanUrl } from './packs.js';
 import { onLinkedPlanChange, getLinkedPlan } from './planlink.js';
 
 const $ = (id) => document.getElementById(id);
@@ -204,7 +204,7 @@ function render() {
   renderDetail();
   if (!selectedId && mode !== 'add') showPane('list'); // nothing selected: the list is what to show on a phone
   renderImport();
-  renderDemo();
+  renderPacks();
   renderUndo();
 }
 
@@ -545,11 +545,7 @@ $('clear-btn').addEventListener('click', async () => {
 $('menu-export').addEventListener('click', () => { closeMenu(); exportAll(); });
 
 // Practise this set: open setup with only this set ticked. It starts nothing, asks for no device, changes no preset.
-$('practise-set').addEventListener('click', async () => {
-  if (!(await guardEdits('going to the Interview tab'))) return;
-  saveSettings({ practiceSets: [activeId] }); // the one thing that changes: which set is ticked
-  document.querySelector('.tabs [data-screen="practice"]').click();
-});
+$('practise-set').addEventListener('click', () => practiseSet(activeId));
 
 /* ---------- Importing notes, with a preview ---------- */
 let reading = false; // notes are being read: a second click does nothing
@@ -724,47 +720,81 @@ $('import-btn').addEventListener('click', async () => {
   $('import-input').value = '';
 });
 
-/* ---------- Demo questions ---------- */
+/* ---------- Question packs (the curated packs and the demo set) ---------- */
+// One list: each curated pack (packs.js) and the demo set, with one action at a time: Add, then Practise (and Update when a
+// newer version of a pack has something to add). Adding goes through the same rules as everywhere else (packs: applyPack;
+// demo: the import merge), on a copy that is kept only if it saves.
 const demoSet = () => sets.find((s) => s.name === DEMO_SET_NAME);
-let demoResult = null; // { added, skipped, saved } right after the button was pressed, so the confirmation stays visible
+const DEMO_COUNT = DEMO_EXPORT.sets[0].questions.length;
+let packsMessage = ''; // what the last Add / Update did, kept until the next one
 
-function renderDemo() {
+function packEntries() {
+  const entries = PACK_KEYS.map((key) => {
+    const pack = PACKS[key];
+    const { state, set, plan } = packStatus(sets, pack);
+    return { key, name: pack.name, goal: pack.goal, count: pack.questions.length, minutes: pack.estimatedMinutes, state, setId: set?.id, plan };
+  });
   const demo = demoSet();
-  const confirming = demoResult !== null;
-  $('demo-card').hidden = Boolean(demo) && !confirming;
-  $('demo-intro').hidden = confirming;
-  $('demo-done').hidden = !confirming;
-  $('demo-note').hidden = !demo || confirming;
-  if (demo && !confirming) $('demo-note').textContent = `The demo set "${demo.name}" is already added (${demo.questions.length} question(s)).`;
-  if (confirming) {
-    const { added, skipped } = demoResult;
-    $('demo-status').textContent = !demoResult.saved
-      ? 'Nothing was added: this browser could not store the demo questions. Your sets are unchanged.'
-      : added
-        ? `Added ${added} question(s) to "${DEMO_SET_NAME}". The set you had open has not changed. ${describeSkipped(skipped)}`.trim()
-        : `Nothing was added. ${describeSkipped(skipped)}`.trim();
-    $('demo-open').hidden = !demo || !demoResult.saved;
-  }
+  entries.push({ key: 'demo', name: DEMO_SET_NAME, goal: 'Behavioural and leadership questions for engineering managers, with model answers.', count: DEMO_COUNT, minutes: 0, state: demo ? 'ready' : 'missing', setId: demo?.id });
+  return entries;
 }
 
-// The same check-and-merge as a file import, on a copy that is kept only if it saves. The open set is not changed.
-$('demo-btn').addEventListener('click', () => {
-  const next = clone(sets);
-  const { added, skipped } = mergeImport(next, parseImport(JSON.stringify(DEMO_EXPORT)));
-  const demo = next.find((s) => s.name === DEMO_SET_NAME);
-  if (demo && !demo.questions.length) next.splice(next.indexOf(demo), 1); // nothing to show: do not leave an empty set behind
-  const saved = commit(next);
-  demoResult = { added: saved ? added : 0, skipped, saved };
-  render();
-});
+function renderPacks() {
+  const rows = packEntries().map((entry) => {
+    const added = entry.state === 'ready' || entry.state === 'update';
+    const meta = [`${entry.count} questions`, entry.minutes ? `about ${entry.minutes} min` : '', added ? 'added' : ''].filter(Boolean).join(' · ');
+    const actions = el('div', { className: 'pack-actions' });
+    if (!added) {
+      const add = el('button', { type: 'button', className: 'small primary', textContent: 'Add' });
+      if (entry.key === 'demo') add.id = 'demo-btn';
+      add.addEventListener('click', () => addEntry(entry));
+      actions.append(add);
+    } else {
+      const go = el('button', { type: 'button', className: 'small primary', textContent: 'Practise' });
+      go.addEventListener('click', () => practiseSet(entry.setId));
+      actions.append(go);
+      if (entry.state === 'update') {
+        const up = el('button', { type: 'button', className: 'small', textContent: 'Update' });
+        up.title = 'A newer version of this pack has new or improved questions. Your edits are kept.';
+        up.addEventListener('click', () => addEntry(entry, { update: true }));
+        actions.append(up);
+      }
+    }
+    const text = el('div', { className: 'pack-text' }, [
+      el('span', { className: 'pack-name', textContent: entry.name }),
+      el('span', { className: 'pack-meta', textContent: meta }),
+      el('span', { className: 'pack-goal', textContent: entry.goal }),
+    ]);
+    return el('li', { className: 'pack-row' }, [text, actions]);
+  });
+  $('pack-list').replaceChildren(...rows);
+  $('packs-status').textContent = packsMessage;
+}
 
-$('demo-open').addEventListener('click', async () => {
-  const demo = demoSet();
-  if (!(await guardEdits('opening the demo set'))) return;
-  demoResult = null;
-  if (demo) openSet(demo.id);
+function addEntry(entry, { update = false } = {}) {
+  if (entry.key === 'demo') {
+    const next = clone(sets);
+    const { added, skipped } = mergeImport(next, parseImport(JSON.stringify(DEMO_EXPORT)));
+    const demo = next.find((s) => s.name === DEMO_SET_NAME);
+    if (demo && !demo.questions.length) next.splice(next.indexOf(demo), 1); // nothing to show: do not leave an empty set behind
+    packsMessage = !commit(next)
+      ? 'Nothing was added: this browser could not store the questions. Your sets are unchanged.'
+      : `Added ${added} question(s) to "${DEMO_SET_NAME}". ${describeSkipped(skipped)}`.trim();
+  } else {
+    const result = ensurePack(entry.key, { update });
+    packsMessage = result.status === 'failed'
+      ? 'Nothing was changed: this browser could not store the questions.'
+      : result.status === 'updated' ? `Updated "${entry.name}". Your own edits were kept.` : `Added "${entry.name}".`;
+  }
   render();
-});
+}
+
+// Practise a set: open setup with only that set ticked (as Practise this set does). It starts nothing.
+async function practiseSet(setId) {
+  if (!setId || !(await guardEdits('going to the Interview tab'))) return;
+  saveSettings({ practiceSets: [setId] });
+  document.querySelector('.tabs [data-screen="practice"]').click();
+}
 
 /* ---------- Curated packs (the Study Hub pilot) ---------- */
 // Add a shipped pack to the library as an ordinary set that remembers the pack's key, version and question IDs, or bring an

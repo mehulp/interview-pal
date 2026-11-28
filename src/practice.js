@@ -20,6 +20,7 @@ import { createSelfView } from './selfview.js';
 import { loadSets, loadQuestions, loadSettings, saveSettings, getApiKey, saveSession, readSavedSettings } from './storage.js';
 import { createMicChecker } from './miccheck.js';
 import { parseLink, studyHubPlanUrl, studyHubReturnUrl, practiceReport, packStatus } from './packs.js';
+import { getFocus, onFocusChange } from './focus.js';
 import { ensurePack } from './review.js';
 import { setLinkedPlan } from './planlink.js';
 import {
@@ -191,15 +192,22 @@ export function initPractice(avatar) {
   selfViewBtn.addEventListener('click', () => setSelfView(!selfView.isOn()));
 
   // The sets you can tick for a session. The last choice is remembered (none saved = all ticked).
+  // FOCUS_ID is the temporary "Weak questions" choice (focus.js): offered for this visit only, never saved.
+  const FOCUS_ID = '__focus';
   const selectedSetIds = () => [...document.querySelectorAll('#set-choices input:checked')].map((i) => i.value);
+  const savedSetIds = (ids) => ids.filter((id) => id !== FOCUS_ID);
+  // The questions of the ticked choices: the library's sets, plus the temporary selection when it is ticked
+  const questionsFor = (ids) => [...loadQuestions(savedSetIds(ids)), ...(ids.includes(FOCUS_ID) && getFocus() ? getFocus().questions : [])];
 
   function renderSetChoices() {
     const sets = loadSets();
+    const focus = getFocus();
     const saved = loadSettings().practiceSets.filter((id) => sets.some((s) => s.id === id));
     // A link from Study Hub ticks only its pack, for this visit: nothing is saved, so abandoning the setup leaves the usual selection alone
     const linked = visit?.selectionPending && visit.setId && sets.some((s) => s.id === visit.setId) ? [visit.setId] : null;
-    const ticked = linked || (saved.length ? saved : sets.map((s) => s.id));
-    $('set-choices').replaceChildren(...sets.map((set) => {
+    const ticked = focus?.pending ? [FOCUS_ID] : linked || (saved.length ? saved : sets.map((s) => s.id));
+    const choices = focus ? [{ id: FOCUS_ID, name: `${focus.name} (this visit only)`, questions: focus.questions }, ...sets] : sets;
+    $('set-choices').replaceChildren(...choices.map((set) => {
       const box = document.createElement('input');
       box.type = 'checkbox';
       box.value = set.id;
@@ -268,7 +276,7 @@ export function initPractice(avatar) {
 
     const o = readOptions();
     const setIds = selectedSetIds();
-    const usable = usableQuestions(loadQuestions(setIds));
+    const usable = usableQuestions(questionsFor(setIds));
     const all = removeRepeats(usable); // a question in two ticked sets counts once
     const matching = removeRepeats(filterByLevel(usable, o.level));
     const everything = usableQuestions(loadQuestions()).length;
@@ -295,6 +303,7 @@ export function initPractice(avatar) {
 
     const block = startBlock({ everything, setsTicked: setIds.length, matching: matching.length });
     const names = loadSets().filter((set) => setIds.includes(set.id) && usableQuestions(set.questions).length).map((set) => set.name); // an empty ticked set adds nothing, so it is not named
+    if (setIds.includes(FOCUS_ID) && getFocus()) names.unshift(getFocus().name);
     const lines = summaryLines({
       count: note.session, setNames: names, preset: o.preset, customised: status.customised,
       method: radioValue('setup-method') || 'type', recording: o.recording, difficulty: o.difficulty, easyTimer: o.easyTimer, feedback,
@@ -407,7 +416,8 @@ export function initPractice(avatar) {
         practiceEasyTimer: options.easyTimer,
         showModelAnswer: options.showAnswer,
         coachSpeak: options.coachSpeak,
-        ...(linkedStart ? {} : { practiceSets: selectedSetIds() }),
+        // (a temporary selection is never saved either: only the library's own sets are remembered)
+        ...(linkedStart || selectedSetIds().includes(FOCUS_ID) ? {} : { practiceSets: savedSetIds(selectedSetIds()) }),
         selfView: options.selfView,
       });
 
@@ -416,7 +426,8 @@ export function initPractice(avatar) {
         return;
       }
 
-      const questions = buildQuestionList(loadQuestions(selectedSetIds()), options);
+      const questions = buildQuestionList(questionsFor(selectedSetIds()), options);
+      if (getFocus()) getFocus().pending = false; // started: from now on setup shows the usual selection again
       if (!questions.length) {
         $('setup-status').textContent = 'No questions match these choices.';
         return;
@@ -1200,6 +1211,8 @@ export function initPractice(avatar) {
     renderLinkNotice();
   }
   window.addEventListener('popstate', () => applyLink(window.location.search));
+  // "Practise weak questions" (History tab) chose a temporary selection: show it, ticked, on the setup screen
+  onFocusChange(() => { if (phase === 'setup') { renderSetChoices(); refreshSetup(); } });
 
   /* ---------- Voice answers ---------- */
   const recognizer = createRecognizer({

@@ -44,7 +44,7 @@ const NOTES = { name: 'notes.md', mimeType: 'text/markdown', buffer: Buffer.from
   await goQuestions(p);
   await p.evaluate(() => { window.__failSave = true; });
   await p.click('#demo-btn');
-  check('demo: the confirmation says nothing was added, and the sets are unchanged', (await text(p, '#demo-status')).startsWith('Nothing was added') && (await text(p, '#demo-status')).includes('could not store') && (await stored(p)).length === 1, await text(p, '#demo-status'));
+  check('demo: the confirmation says nothing was added, and the sets are unchanged', (await text(p, '#packs-status')).startsWith('Nothing was added') && (await text(p, '#packs-status')).includes('could not store') && (await stored(p)).length === 1, await text(p, '#packs-status'));
   p.once('dialog', (d) => d.accept('Leadership'));
   await p.click('#set-new');
   check('a new set that could not be saved is not created, and the message says so', (await text(p, '#lib-alert-text')).includes('Not created') && (await stored(p)).length === 1);
