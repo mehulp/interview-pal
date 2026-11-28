@@ -6,7 +6,7 @@
 
 **Pairs with [Study Hub](https://github.com/mehulp/study-hub)** ([live](https://study-hub.mehul-patankar.workers.dev)): a study planner whose curated tracks come with InterviewPal practice packs. A plan's Practise button opens the matching pack here, and Back to study plan records how the session went on the plan (counts only, never your answers). InterviewPal works fully on its own as well.
 
-[![Walkthrough video: a Study Hub track, a practice session in InterviewPal, and the result back on the plan](https://study-hub.mehul-patankar.workers.dev/demo-poster.jpg)](https://study-hub.mehul-patankar.workers.dev/demo.webm)
+[![Walkthrough video: a Study Hub track, a practice session in InterviewPal, and the result back on the plan](https://study-hub.mehul-patankar.workers.dev/demo-poster.jpg)](https://study-hub.mehul-patankar.workers.dev/demo.mp4)
 
 _A 75-second captioned walkthrough of the two apps together (the video lives on Study Hub's site)._
 
