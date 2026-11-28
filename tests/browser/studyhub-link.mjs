@@ -159,6 +159,7 @@ const tab = (p, n) => p.click(`.tabs button[data-screen="${n}"]`);
   await p.click('#link-start');
   await p.waitForSelector('#interview:not([hidden])');
   check('Start practising in the banner starts the interview', await vis(p, '#interview'));
+  check('the banner is gone once the interview has started', !(await vis(p, '#link-notice')));
   await p.context().close();
 }
 

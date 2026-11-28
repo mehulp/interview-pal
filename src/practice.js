@@ -454,6 +454,7 @@ export function initPractice(avatar) {
       initMethod();
       $('setup').hidden = true;
       $('interview').hidden = false;
+      $('link-notice').hidden = true; // the link's banner is about setting up: it goes once the interview starts
       window.scrollTo(0, 0); // the setup screen may have been scrolled: begin at the top of the interview
       showAnswerArea();
       if (options.selfView) setSelfView(true);
