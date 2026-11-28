@@ -1,8 +1,14 @@
 # InterviewPal
 
-**InterviewPal is a mock-interview practice tool that you run in your browser.** Load your own questions and model answers (or try the built-in Engineering Manager demo), and a realistic AI-generated interviewer asks them aloud while you answer by voice or typing. Practise with no AI and no account at all, or switch on Coach mode to have Claude score each answer against your own notes. It tracks your pace and filler words, your progress and your weak topics, and everything stays in your browser.
+**InterviewPal is a mock-interview practice tool that you run in your browser.** Start from a curated question pack (System Design topics, behavioural STAR stories, engineering leadership) or load your own questions and model answers, and a realistic AI-generated interviewer asks them aloud while you answer by voice or typing. Practise with no AI and no account at all, or switch on Coach mode to have Claude score each answer against your own notes. It tracks your pace and filler words, your progress and your weak topics, and everything stays in your browser.
 
 **Live demo:** <https://mehulp.github.io/interview-pal/>
+
+**Pairs with [Study Hub](https://github.com/mehulp/study-hub)** ([live](https://study-hub.mehul-patankar.workers.dev)): a study planner whose curated tracks come with InterviewPal practice packs. A plan's Practise button opens the matching pack here, and Back to study plan records how the session went on the plan (counts only, never your answers). InterviewPal works fully on its own as well.
+
+[![Walkthrough video: a Study Hub track, a practice session in InterviewPal, and the result back on the plan](https://study-hub.mehul-patankar.workers.dev/demo-poster.jpg)](https://study-hub.mehul-patankar.workers.dev/demo.webm)
+
+_A 75-second captioned walkthrough of the two apps together (the video lives on Study Hub's site)._
 
 Practice mode works straight away, with no account and no key. Coach mode needs your own Anthropic API key: paste it in Settings and it stays in your browser (it is never in this repository). Your questions and history are saved in your browser only.
 
