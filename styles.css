@@ -96,7 +96,7 @@
   --success-subtle: #E7F4EA;
   --chart-2: #B45309;
   --media-bg: #1D2433;
-  --shadow: rgba(0, 0, 0, 0.1);
+  --shadow: rgba(0, 0, 0, 0.08); /* the card shadow, as in Study Hub */
   --shadow-strong: rgba(0, 0, 0, 0.4);
 }
 
@@ -104,21 +104,32 @@
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  /* The system font, as in Study Hub (neither app loads a web font: no request to another server) */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   background: var(--page);
   color: var(--text);
 }
+
+/* Ticks, radios and links take the theme's accent, not the browser's default blue (as in Study Hub) */
+:root { accent-color: var(--accent); }
+a { color: var(--accent); }
 
 /* One keyboard focus ring everywhere (the colour passes 3:1 on every surface in every theme) */
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .app-header {
-  padding: 12px 16px;
+  padding: 12px 24px;
   background: var(--surface);
   color: var(--text);
   border-bottom: 1px solid var(--border);
 }
-.app-header h1 { margin: 0; font-size: 1.25rem; color: var(--accent); }
+@media (max-width: 520px) { .app-header { padding: 10px 16px; } }
+/* Accent icon, the name in bold text colour, a one-line subtitle: the same brand layout as Study Hub */
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-icon { color: var(--accent); flex-shrink: 0; }
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-title { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.1; color: var(--text); }
+.brand-subtitle { font-size: 12px; color: var(--text-muted); }
 
 .app-main {
   display: grid;
@@ -162,8 +173,9 @@ button.big {
   flex: 1;
   min-height: 52px;
   font-size: 1.1rem;
+  font-weight: 600;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--accent);
   color: var(--accent-fg);
   cursor: pointer;
@@ -233,7 +245,7 @@ button.big:hover:not(:disabled) { background: var(--accent-hover); }
 .tabs { display: flex; gap: 8px; }
 .tabs button {
   padding: 8px 14px; border: 1px solid transparent; border-radius: 8px;
-  background: transparent; color: var(--text-muted); font: inherit; cursor: pointer;
+  background: transparent; color: var(--text-muted); font: inherit; font-weight: 600; cursor: pointer;
 }
 .tabs button:hover { background: var(--surface-subtle); color: var(--text); }
 /* The tab you are on: tinted, accent text and an underline, so it does not rely on colour alone */
@@ -257,7 +269,7 @@ button.big:hover:not(:disabled) { background: var(--accent-hover); }
 /* Secondary actions are quieter than the filled primary ones: a neutral outline that turns to the accent on hover */
 button.small {
   padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 8px;
-  background: var(--surface); color: var(--text); font: inherit; cursor: pointer;
+  background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
 }
 button.small:hover:not(:disabled), button.big.secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--selected-bg); }
 button.small.danger { border-color: var(--danger); color: var(--danger); }

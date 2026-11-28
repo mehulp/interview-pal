@@ -12,7 +12,17 @@
 </head>
 <body>
   <header class="app-header">
-    <h1>InterviewPal</h1>
+    <!-- The brand, laid out like Study Hub's (one look across both apps: docs/study-hub-integration.md, "Shared look") -->
+    <div class="brand">
+      <svg class="brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-5.2A8.4 8.4 0 0 1 3 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z" />
+        <path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" />
+      </svg>
+      <div class="brand-text">
+        <h1 class="brand-title">InterviewPal</h1>
+        <span class="brand-subtitle">Practise interview answers out loud.</span>
+      </div>
+    </div>
     <nav class="tabs" aria-label="Screens">
       <button type="button" data-screen="practice" aria-pressed="true">Interview</button>
       <button type="button" data-screen="questions" aria-pressed="false">Questions</button>
