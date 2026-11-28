@@ -77,7 +77,7 @@ test('finding the pack in the library: by key (survives renaming), else a keyles
 
 /* ---------- The packs follow the authoring template (docs/pack-authoring.md) ---------- */
 test('every pack has a key, version, goal, time estimate and review notes', () => {
-  assert.deepEqual(PACK_KEYS, ['system-design-week-1', 'system-design-consistent-hashing', 'system-design-cap-consistency']);
+  assert.deepEqual(PACK_KEYS, ['system-design-consistent-hashing', 'system-design-cap-consistency', 'system-design-week-1', 'system-design-caching', 'system-design-message-queues', 'system-design-rate-limiting', 'behavioural-star', 'engineering-leadership']);
   for (const [key, pack] of Object.entries(PACKS)) {
     assert.equal(pack.key, key);
     assert.match(key, /^[a-z0-9]+(-[a-z0-9]+)*$/, 'kebab-case key');

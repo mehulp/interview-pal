@@ -15,6 +15,13 @@ A pack is one focused practice session (6 to 8 questions, about 15 minutes). A p
 | `system-design-consistent-hashing` | System Design — Consistent Hashing | 7 |
 | `system-design-cap-consistency` | System Design — CAP and Consistency | 7 |
 | `system-design-week-1` | System Design — Week 1 (mixed review) | 6 |
+| `system-design-caching` | System Design — Caching | 7 |
+| `system-design-message-queues` | System Design — Message Queues | 7 |
+| `system-design-rate-limiting` | System Design — Rate Limiting | 7 |
+| `behavioural-star` | Behavioural — STAR Stories | 7 |
+| `engineering-leadership` | Engineering Leadership | 7 |
+
+The last five (added 28 Nov 2026) are drafts awaiting the owner's question-by-question review (`review.status: 'draft'`).
 
 Study Hub stores only the keys (a list per plan). Supported keys are explicit on both sides: Study Hub's items service accepts only keys in `schemas.InterviewPalPackKey` (anything else, or a repeat, is rejected with 422) and its form offers only the labels in `web/src/lib/interviewpalPacks.ts`; InterviewPal ignores keys it does not ship. To add a pack: add it to `src/packs.js` (InterviewPal), then to those two Study Hub places.
 
