@@ -21,7 +21,7 @@ A pack is one focused practice session (6 to 8 questions, about 15 minutes). A p
 | `behavioural-star` | Behavioural — STAR Stories | 7 |
 | `engineering-leadership` | Engineering Leadership | 7 |
 
-The last five (added 28 Nov 2026) are drafts awaiting the owner's question-by-question review (`review.status: 'draft'`).
+The last five were added on 28 Nov 2026 and reviewed by the owner the same day.
 
 Study Hub stores only the keys (a list per plan). Supported keys are explicit on both sides: Study Hub's items service accepts only keys in `schemas.InterviewPalPackKey` (anything else, or a repeat, is rejected with 422) and its form offers only the labels in `web/src/lib/interviewpalPacks.ts`; InterviewPal ignores keys it does not ship. To add a pack: add it to `src/packs.js` (InterviewPal), then to those two Study Hub places.
 

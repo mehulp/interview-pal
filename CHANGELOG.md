@@ -4,7 +4,7 @@ All notable changes to InterviewPal. Dates are when the work was finished.
 
 ## Unreleased (launch preparation, 28 Nov 2026)
 
-- **Question packs** on the Questions tab: every curated pack and the demo set, with Add, then Practise (and Update when a pack improves). Five new packs, drafts awaiting review: Caching, Message Queues, Rate Limiting, STAR Stories and Engineering Leadership.
+- **Question packs** on the Questions tab: every curated pack and the demo set, with Add, then Practise (and Update when a pack improves). Five new packs, reviewed: Caching, Message Queues, Rate Limiting, STAR Stories and Engineering Leadership.
 - **Practise weak questions** from History: the questions your latest answer was weak on become a temporary choice in setup, for this visit only.
 - **One click from a Study Hub link:** Add and start practising (or Start practising when the pack is already there).
 - **Practice results go back to Study Hub:** Back to study plan carries the session's counts (never your answers), and the plan shows how each pack has been practised.

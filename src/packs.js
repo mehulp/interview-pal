@@ -146,9 +146,9 @@ export const PACKS = {
     goal: 'Choose a caching pattern, keep the cache honest when data changes, and protect the database when the cache fails.',
     estimatedMinutes: 15,
     review: {
-      status: 'draft', reviewed: '2026-11-28',
+      status: 'reviewed', reviewed: '2026-11-28',
       sources: ['Nishtala et al., Scaling Memcache at Facebook (NSDI 2013): leases, thundering herds, invalidation', 'AWS whitepaper, Database Caching Strategies Using Redis (2021)', 'RFC 9111, HTTP Caching (2022)'],
-      notes: 'Drafted by Claude for the owner to review. Check: the stampede answer (leases follow the Memcache paper); the cache-aside race is the classic delete-then-stale-fill case.',
+      notes: 'Drafted by Claude; reviewed and approved by the owner on 2026-11-28. Check: the stampede answer (leases follow the Memcache paper); the cache-aside race is the classic delete-then-stale-fill case.',
     },
     questions: [
       q('cache-aside', 'explain', 'easy', 'Patterns',
@@ -182,9 +182,9 @@ export const PACKS = {
     goal: 'Explain delivery guarantees, design idempotent consumers, keep ordering where it matters and handle failures with retries and dead-letter queues.',
     estimatedMinutes: 15,
     review: {
-      status: 'draft', reviewed: '2026-11-28',
+      status: 'reviewed', reviewed: '2026-11-28',
       sources: ['Apache Kafka documentation, Design: message delivery semantics', 'Kleppmann, Designing Data-Intensive Applications, chapter 11 (stream processing)', 'Amazon SQS Developer Guide: visibility timeout, FIFO queues and dead-letter queues'],
-      notes: 'Drafted by Claude for the owner to review. Check: the exactly-once answer is deliberately cautious (effectively-once within one system, idempotency at the edges).',
+      notes: 'Drafted by Claude; reviewed and approved by the owner on 2026-11-28. Check: the exactly-once answer is deliberately cautious (effectively-once within one system, idempotency at the edges).',
     },
     questions: [
       q('mq-why', 'explain', 'easy', 'Basics',
@@ -218,9 +218,9 @@ export const PACKS = {
     goal: 'Pick a rate-limiting algorithm, make it work across many servers, and decide where it belongs and how clients should react.',
     estimatedMinutes: 15,
     review: {
-      status: 'draft', reviewed: '2026-11-28',
+      status: 'reviewed', reviewed: '2026-11-28',
       sources: ['Stripe engineering blog, Scaling your API with rate limiters (2017)', 'Cloudflare blog, How we built rate limiting capable of scaling to millions of domains (2017): the sliding window counter', 'RFC 6585 (429 Too Many Requests) and RFC 9110 (Retry-After)'],
-      notes: 'Drafted by Claude for the owner to review. Check: the sliding-window counter formula and the Redis atomicity answer (INCR with EXPIRE, or a Lua script).',
+      notes: 'Drafted by Claude; reviewed and approved by the owner on 2026-11-28. Check: the sliding-window counter formula and the Redis atomicity answer (INCR with EXPIRE, or a Lua script).',
     },
     questions: [
       q('rl-why', 'explain', 'easy', 'Basics',
@@ -254,9 +254,9 @@ export const PACKS = {
     goal: 'Answer common behavioural questions with a clear STAR story: a specific situation, your own actions, and a measurable result.',
     estimatedMinutes: 15,
     review: {
-      status: 'draft', reviewed: '2026-11-28',
+      status: 'reviewed', reviewed: '2026-11-28',
       sources: ['The STAR method (Situation, Task, Action, Result) as described in common interview guidance, for example Amazon\'s published interview preparation pages', 'McDowell, Cracking the Coding Interview, the behavioural questions chapter'],
-      notes: 'Drafted by Claude for the owner to review. These reference answers describe what a strong answer contains, with a short example, since the real story must be the person\'s own.',
+      notes: 'Drafted by Claude; reviewed and approved by the owner on 2026-11-28. These reference answers describe what a strong answer contains, with a short example, since the real story must be the person\'s own.',
     },
     questions: [
       q('star-structure', 'explain', 'easy', 'Structure',
@@ -290,9 +290,9 @@ export const PACKS = {
     goal: 'Handle the leadership questions an engineering manager or lead meets beyond people management: change, direction, scaling and trust.',
     estimatedMinutes: 15,
     review: {
-      status: 'draft', reviewed: '2026-11-28',
+      status: 'reviewed', reviewed: '2026-11-28',
       sources: ['Fournier, The Manager\'s Path (2017)', 'Larson, An Elegant Puzzle: Systems of Engineering Management (2019)', 'Skelton and Pais, Team Topologies (2019)'],
-      notes: 'Drafted by Claude for the owner to review. Written not to repeat the Demo: Engineering Manager set (no one-to-ones, hiring, underperformance, tech debt or incidents here).',
+      notes: 'Drafted by Claude; reviewed and approved by the owner on 2026-11-28. Written not to repeat the Demo: Engineering Manager set (no one-to-ones, hiring, underperformance, tech debt or incidents here).',
     },
     questions: [
       q('lead-direction', 'explain', 'easy', 'Technical direction',
