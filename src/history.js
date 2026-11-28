@@ -7,7 +7,7 @@
 import { newId } from './sets.js';
 
 export const MAX_SESSIONS = 200; // only the latest sessions are kept
-export const WEAK_SCORE = 5; // a Coach score at or below this goes on the "to revisit" list
+const WEAK_SCORE = 5; // a Coach score at or below this goes on the "to revisit" list
 
 export const MARK_TEXT = { got: 'Got it', partly: 'Partly', missed: 'Missed' };
 const cap = (word) => word.charAt(0).toUpperCase() + word.slice(1);

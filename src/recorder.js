@@ -19,7 +19,6 @@ export function recordingProblem() {
   if (window.isSecureContext === false) return 'InsecureContext';
   return null;
 }
-export const isRecordingSupported = () => recordingProblem() === null;
 
 // Open the microphone (and the camera, if `video` constraints are given). With a chosen device,
 // try it first. If that device cannot be opened (it was unplugged, say) fall back to the default,

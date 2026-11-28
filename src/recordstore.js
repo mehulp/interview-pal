@@ -8,7 +8,7 @@ import { newId } from './sets.js';
 const DB_NAME = 'interviewpal-recordings';
 const DB_VERSION = 1;
 
-export class StoreError extends Error {
+class StoreError extends Error {
   constructor(kind, cause) {
     super(`recordstore: ${kind}`);
     this.kind = kind;
@@ -25,7 +25,7 @@ function classify(err) {
   return new StoreError('failed', err);
 }
 
-export const isStoreAvailable = () => typeof indexedDB !== 'undefined' && indexedDB !== null;
+const isStoreAvailable = () => typeof indexedDB !== 'undefined' && indexedDB !== null;
 
 let dbPromise = null;
 

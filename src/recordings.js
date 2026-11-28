@@ -9,8 +9,8 @@ export const AUDIO_BITS_PER_SECOND = 64000;
 export const VIDEO_BITS_PER_SECOND = 1000000; // modest quality: about 7 MB a minute
 export const MAX_AUDIO_BYTES = 25 * 1024 * 1024; // refuse to save anything bigger than this
 export const TARGET_PRESETS = [0, 60, 90, 120, 180]; // seconds; 0 = no target
-export const MIN_CUSTOM_TARGET = 10;
-export const MAX_CUSTOM_TARGET = 600;
+const MIN_CUSTOM_TARGET = 10;
+const MAX_CUSTOM_TARGET = 600;
 
 // Formats to try, best first. The first one this browser can record is used; the browser's own
 // default is the last resort. Nothing is hard-coded: the format that was really used is saved.

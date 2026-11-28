@@ -6,7 +6,7 @@
 // Either way, the rest of the app only calls setState('idle' | 'talking' | 'listening').
 import { CLIPS_DIR } from './interviewers.js';
 
-export const STATES = ['idle', 'talking', 'listening'];
+const STATES = ['idle', 'talking', 'listening'];
 
 const FADE_MS = 600; // cross-fade time between clips and at the loop point
 const LOAD_TIMEOUT_MS = 10000;
@@ -157,7 +157,7 @@ const rand = (min, max) => min + Math.random() * (max - min);
 
 // Swaps between your photos: slow expression changes and blinks while listening,
 // quick mouth-open and closed frames while talking. (Exported so it can be tested.)
-export function createPhotoFace(entry) {
+function createPhotoFace(entry) {
   const dir = `${CLIPS_DIR}/${entry.folder}`;
   const f = entry.frames;
   const files = [...new Set([f.neutral, f.neutral2, f.blink, ...f.talk].filter(Boolean))];

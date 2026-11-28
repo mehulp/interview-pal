@@ -41,7 +41,7 @@ async function describeError(response) {
 //   effort  : 'low' | 'medium' | 'high'. How much Claude thinks before answering.
 // We never send temperature, top_p, budget_tokens or a forced tool choice: the current
 // models reject them with an error.
-export async function askClaude({ system, prompt, maxTokens = 1500, effort = 'medium' }) {
+async function askClaude({ system, prompt, maxTokens = 1500, effort = 'medium' }) {
   const key = getApiKey();
   if (!key) throw new ClaudeError('No API key saved. Add one in Settings.');
 
@@ -89,7 +89,7 @@ export async function askClaude({ system, prompt, maxTokens = 1500, effort = 'me
 }
 
 // Turn Claude's reply into JSON. Removes ```json fences and any text around the JSON.
-export function parseJson(text) {
+function parseJson(text) {
   let cleaned = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   const start = cleaned.search(/[[{]/);
   const end = Math.max(cleaned.lastIndexOf(']'), cleaned.lastIndexOf('}'));
@@ -103,7 +103,7 @@ export function parseJson(text) {
 }
 
 // Ask for JSON and parse it. The caller checks the shape of the result.
-export async function askClaudeJson(options) {
+async function askClaudeJson(options) {
   return parseJson(await askClaude(options));
 }
 
@@ -120,7 +120,7 @@ export async function testConnection() {
 /* ---------- Coach mode: marking an answer ---------- */
 
 // Check Claude's feedback has the right shape, and tidy it up.
-export function normalizeEvaluation(raw) {
+function normalizeEvaluation(raw) {
   const score = Number(raw?.score);
   if (!Number.isFinite(score)) throw new ClaudeError("Claude's feedback had no score. Try again.");
   const list = (v) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean) : []);

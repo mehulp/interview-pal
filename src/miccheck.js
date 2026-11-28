@@ -12,7 +12,7 @@ const percentile = (list, p) => [...list].sort((a, b) => a - b)[Math.floor((list
 
 // Plain-language advice from the measured levels (in dB, where 0 is the loudest possible).
 // `samples` is every reading taken. Returns a list of sentences.
-export function adviseOnLevels(samples, device = '') {
+function adviseOnLevels(samples, device = '') {
   const advice = [];
   const speech = samples.filter((db) => db > SPEECH_DB);
   if (speech.length < 5) {

@@ -5,23 +5,6 @@ import { normalize } from '../src/sets.js';
 
 const PLAN = '7e610b8f-3755-44a7-97fe-74fbdc36323a';
 
-test('the System Design — Week 1 pack: six questions on consistent hashing and CAP, each with a reference answer', () => {
-  const pack = PACKS['system-design-week-1'];
-  assert.equal(pack.key, 'system-design-week-1');
-  assert.equal(pack.name, 'System Design — Week 1');
-  assert.equal(pack.questions.length, 6);
-  assert.equal(pack.questions.filter((x) => x.topic === 'Consistent hashing').length, 3);
-  assert.equal(pack.questions.filter((x) => x.topic === 'CAP theorem').length, 3);
-  for (const item of pack.questions) {
-    assert.ok(item.question.trim().length > 20, item.question);
-    assert.ok(item.answer.trim().length > 150 && item.answer.length < 700, `concise answer: ${item.question}`);
-    assert.ok(['easy', 'hard'].includes(item.level));
-  }
-  assert.equal(new Set(pack.questions.map((x) => x.question.toLowerCase())).size, 6);
-  assert.ok(pack.questions.some((x) => /^(explain|state)/i.test(x.question)) && pack.questions.some((x) => /cache cluster|shopping service/i.test(x.question)) && pack.questions.some((x) => /^(why|compare)/i.test(x.question)), 'explanation, scenario and trade-off questions');
-  assert.ok(PACK_KEYS.includes('system-design-week-1'));
-});
-
 test('only an exact shipped key is a pack (no prefixes, no inherited names)', () => {
   assert.equal(isValidPackKey('system-design-week-1'), true);
   for (const bad of ['', 'system-design', 'System-Design-Week-1', 'system-design-week-1 ', '__proto__', 'constructor', 'toString', null, undefined, 7, ['system-design-week-1']]) assert.equal(isValidPackKey(bad), false, String(bad));

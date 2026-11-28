@@ -8,15 +8,15 @@
 //   seconds        how long the answer took, from the end of the question to the end
 //   timerSeconds   the timer for this question (0 if there was no timer)
 
-export const MIN_PACE_WORDS = 10; // a pace from fewer words than this means little
-export const MIN_PACE_SECONDS = 5;
-export const PACE_SLOW = 110; // words per minute: below this is slow, above PACE_FAST is fast
-export const PACE_FAST = 170;
+const MIN_PACE_WORDS = 10; // a pace from fewer words than this means little
+const MIN_PACE_SECONDS = 5;
+const PACE_SLOW = 110; // words per minute: below this is slow, above PACE_FAST is fast
+const PACE_FAST = 170;
 
 // Filler words and phrases to count. Longest first, so "you know" is found before "know".
 // Note: Chrome's recogniser often drops "um" and "uh", so those counts can be too low.
 // "like" is left out on purpose, because it is too often a normal word ("I would like to").
-export const FILLERS = [
+const FILLERS = [
   'you know', 'i mean', 'sort of', 'kind of',
   'basically', 'actually', 'literally', 'erm', 'um', 'uh', 'er', 'ah', 'hmm',
 ];

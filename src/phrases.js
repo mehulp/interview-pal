@@ -7,7 +7,7 @@
 //   timeUp   when your answer time runs out
 //   closing  at the end of the session
 
-export const PHRASES = {
+const PHRASES = {
   easy: {
     opening: [
       "Hi, welcome! Relax and take your time. Let's start with the first question.",

@@ -86,7 +86,7 @@ export function describeVoice() {
   return matched ? text : `${text}. No ${voiceProfile.gender || 'matching'} voice was found on this device, so the pitch was adjusted.`;
 }
 
-export function isSpeechSupported() {
+function isSpeechSupported() {
   return 'speechSynthesis' in window;
 }
 

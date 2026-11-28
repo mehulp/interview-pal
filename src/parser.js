@@ -73,7 +73,7 @@ async function readPdf(file) {
 }
 
 // Read one file and return its plain text.
-export async function readFile(file) {
+async function readFile(file) {
   const ext = file.name.split('.').pop().toLowerCase();
   if (ext === 'md' || ext === 'txt') return file.text();
   if (ext === 'docx') return readDocx(file);

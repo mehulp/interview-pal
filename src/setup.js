@@ -10,7 +10,7 @@ export const PRESETS = {
   guided: { label: 'Guided rehearsal', difficulty: 'easy', easyTimer: false, showAnswer: true, feedback: 'self' },
   mock: { label: 'Mock interview', difficulty: 'medium', easyTimer: false, showAnswer: false, feedback: 'self' },
 };
-export const PRESET_IDS = Object.keys(PRESETS);
+const PRESET_IDS = Object.keys(PRESETS);
 export const isPreset = (id) => PRESET_IDS.includes(id);
 
 // The saved settings a preset sets (merged with saveSettings, so nothing else changes)
@@ -62,7 +62,7 @@ export function feedbackToSettings(feedback) {
   if (feedback === 'coach') return { mode: 'coach' }; // the self-mark choice is left as it was
   return { mode: 'practice', practiceSelfMark: feedback === 'self' };
 }
-export const FEEDBACK_LABELS = { none: 'No feedback', self: 'Self-review', coach: 'AI Coach' };
+const FEEDBACK_LABELS = { none: 'No feedback', self: 'Self-review', coach: 'AI Coach' };
 
 /* ---------- Interview pressure ---------- */
 export const PRESSURE_LABELS = { easy: 'Relaxed', medium: 'Standard', hard: 'Challenging' };
