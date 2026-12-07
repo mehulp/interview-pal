@@ -65,6 +65,7 @@ export function initPractice(avatar) {
   const micBtn = $('mic-btn');
   const primaryBtn = $('primary-btn');
   const repeatBtn = $('repeat-btn');
+  const answerAgainBtn = $('answer-again-btn');
   const skipBtn = $('skip-btn');
   const timerEl = $('timer');
 
@@ -638,6 +639,8 @@ export function initPractice(avatar) {
     primaryBtn.disabled = act.disabled || endRequested;
     primaryBtn.dataset.kind = act.kind;
     $('primary-hint').textContent = $('primary-hint').dataset.lead || HINTS[phase] || '';
+    answerAgainBtn.hidden = phase !== 'review'; // the same question again, as a new try: only once this try is reviewed
+    answerAgainBtn.disabled = feedbackBlocking || endRequested;
     repeatBtn.hidden = !rules.allowRepeat || phase === 'review'; // nothing to repeat or skip once it is handed in
     repeatBtn.disabled = !canRepeat(phase, rules.allowRepeat);
     skipBtn.hidden = !rules.allowSkip || phase === 'review';
@@ -675,7 +678,7 @@ export function initPractice(avatar) {
   // Every step that can arrive twice (a double click, a timeout and a click together) is checked against the
   // phase first, so it happens once.
 
-  // kind: 'opening', 'next', or 'none' (no lead-in phrase)
+  // kind: 'opening', 'next', 'again' (the same question once more), or 'none' (no lead-in phrase)
   async function askQuestion(kind) {
     const run = ++runId;
     const q = session.current();
@@ -689,7 +692,7 @@ export function initPractice(avatar) {
     answerStartedAt = 0;
     stopClock();
     refreshAnswerPanel(); // (the open tab is kept from question to question on narrow screens: a typist stays on the response)
-    $('progress').textContent = `Question ${session.position()} of ${session.total}`;
+    $('progress').textContent = `Question ${session.position()} of ${session.total}` + (session.attempt() > 1 ? ` · try ${session.attempt()}` : '');
     answerBox.value = '';
     updateReplyCount();
     voice = { chunks: [], live: '', ms: 0, since: 0 }; // what the speech recogniser heard for this answer
@@ -804,6 +807,7 @@ export function initPractice(avatar) {
         prepSeconds: answerStartedAt ? seconds(askedAt, answerStartedAt) : totalSec,
         answerSeconds: answerStartedAt ? seconds(answerStartedAt, now) : 0,
         answerShown: answerShownNow, // the reference was on screen while this question was open
+        attempt: session.attempt(), // Answer again: which try at this question
       };
       // Delivery numbers come from the text and the timings only. No audio is kept.
       record.delivery = reason === 'skip' ? null : analyzeAnswer({
@@ -1002,6 +1006,16 @@ export function initPractice(avatar) {
     goNext('next');
   }
 
+  // Answer again: the same question from the start, as a new try (its own result). Only from review, and not while
+  // Coach is still deciding, like Next. A recording still waiting to be saved follows the usual one-pending rule.
+  function answerAgain() {
+    if (!phaseAllows(phase, 'again') || feedbackBlocking || endRequested) return;
+    hush();
+    session.again();
+    askQuestion('again');
+  }
+  answerAgainBtn.addEventListener('click', answerAgain);
+
   // Ask the next question, or finish if that was the last one.
   function goNext(kind) {
     if (session.advance()) askQuestion(kind);
@@ -1082,6 +1096,7 @@ export function initPractice(avatar) {
         prepSeconds: before === 'ready' ? seconds(askedAt) : answerStartedAt ? seconds(askedAt, answerStartedAt) : 0,
         answerSeconds: before === 'answering' ? seconds(answerStartedAt) : 0,
         answerShown: answerShownNow,
+        attempt: session.attempt(),
       });
     }
 

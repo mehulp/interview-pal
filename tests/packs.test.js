@@ -186,6 +186,14 @@ test('practiceReport: counts only, and null when nothing was answered', () => {
   assert.ok(!JSON.stringify(report).includes('Some words'), 'no answer text goes back');
 });
 
+test('practiceReport: a question answered again counts once, by its final try', () => {
+  const report = practiceReport(rec([
+    res({ mark: 'missed' }), res({ mark: 'partly', attempt: 2 }), res({ mark: 'got', attempt: 3 }),
+    res({ mark: 'partly' }),
+  ], 2));
+  assert.deepEqual(report, { session: 'abc123xyz9', questions: 2, answered: 2, got: 1, partly: 1, missed: 0 });
+});
+
 test('studyHubReturnUrl: the plan address, with the report when there is one', () => {
   const plan = '3f1c2b6e-8a9d-4e1f-9b2c-1d2e3f4a5b6c';
   const origin = 'https://hub.example';

@@ -1,6 +1,6 @@
 // Summary: draws one session's summary. Used at the end of a session and on the History tab.
 // All text is set with textContent, so answers and feedback can't inject HTML.
-import { summarize, weakSpots, formatDuration, formatDate, outcomeOf, MARK_TEXT } from './history.js';
+import { summarize, weakSpots, finalAttempts, formatDuration, formatDate, outcomeOf, MARK_TEXT } from './history.js';
 import { summarizeDelivery, describeDelivery, paceLabel, listFillers } from './delivery.js';
 
 // Small helper to build an element.
@@ -56,7 +56,7 @@ function questionDetails(r, index) {
   if (detail) body.append(el('p', { className: 'sum-note', textContent: detail }));
 
   return el('details', {}, [
-    el('summary', {}, [`${index + 1}. ${r.question} `, el('span', { className: 'sum-note', textContent: `(${outcome(r)})` })]),
+    el('summary', {}, [`${index + 1}. ${r.question} `, el('span', { className: 'sum-note', textContent: `(${r.attempt > 1 ? `try ${r.attempt}, ` : ''}${outcome(r)})` })]),
     body,
   ]);
 }
@@ -70,7 +70,8 @@ export function renderSummary(container, record, note = '') {
     el('p', {
       textContent: `${s.asked} of ${s.total} question(s) asked · ${s.skipped} skipped · ${s.timedOut} ran out of time`
         + (s.noResponse ? ` · ${s.noResponse} no response` : '')
-        + (s.incomplete ? ` · ${s.incomplete} incomplete (not scored)` : '') + ` · ${formatDuration(s.durationSec)}`,
+        + (s.incomplete ? ` · ${s.incomplete} incomplete (not scored)` : '')
+        + (s.extraTries ? ` · ${s.extraTries} extra ${s.extraTries === 1 ? 'try' : 'tries'}` : '') + ` · ${formatDuration(s.durationSec)}`,
     }),
   ];
 
@@ -89,7 +90,7 @@ export function renderSummary(container, record, note = '') {
 
   // Topics to revisit (only when something was scored or self-marked)
   if (s.average !== null || s.markedCount) {
-    const weak = weakSpots(record.results);
+    const weak = weakSpots(finalAttempts(record.results)); // a question put right with Answer again is not a weak spot
     parts.push(el('h3', { textContent: 'Topics to revisit' }));
     if (!weak.length) {
       parts.push(el('p', { textContent: 'Nothing to revisit. Well done.' }));

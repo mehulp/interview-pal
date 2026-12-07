@@ -65,6 +65,8 @@ After a session started from a link, **Back to study plan** on the summary also 
 | `answered` | how many got a response with words (not skipped, not empty) |
 | `got`, `partly`, `missed` | the person's own self-marks; 0 when they did not mark themselves; together never more than `answered` |
 
+- A question answered more than once in the session (**Answer again**) counts once, by its final try, so retries never raise these numbers.
+
 - No report when nothing was answered: the address is then just the plan's.
 - InterviewPal builds it in `src/packs.js` (`practiceReport`, `studyHubReturnUrl`). Study Hub checks it (`parsePracticeReturn` in `web/src/lib/interviewpalPacks.ts`), records it with `POST /plans/{id}/practice` (items service, migration `0006`), and then removes it from the address. The backend checks it again and ignores a session it has already recorded.
 - Only the signed-in owner of the plan can record against it. A made-up report can only add a row to your own plan.

@@ -416,6 +416,32 @@ const liveTracks = async (p) => (await stats(p)).live;
   await p.context().close();
 }
 
+/* ===== 13b. Answer again: the same question as a new try, from the review only ===== */
+{
+  const p = await newPage(b);
+  await open(p, { count: 2, selfMark: true }); await ready(p);
+  const first = await text(p, '#question-text');
+  check('Answer again is not offered before the review', !(await vis(p, '#answer-again-btn')));
+  await startAnswer(p); await p.fill('#answer', 'first try'); await finish(p);
+  check('the review offers Answer again as a quieter button under Next question', (await vis(p, '#answer-again-btn')) && !(await p.locator('#answer-again-btn').isDisabled()) && (await primary(p)) === 'Next question' && (await p.evaluate(() => !!document.querySelector('.secondary-actions #answer-again-btn.small'))));
+  await p.click('[data-mark="missed"]');
+  await p.click('#answer-again-btn');
+  await ready(p);
+  check('Answer again asks the same question again, as try 2, with an empty response and no review', (await text(p, '#question-text')) === first && (await text(p, '#progress')) === 'Question 1 of 2 · try 2' && (await p.inputValue('#answer')) === '' && !(await vis(p, '#review')) && !(await vis(p, '#answer-again-btn')), await text(p, '#progress'));
+  await startAnswer(p); await p.fill('#answer', 'second try'); await finish(p);
+  await p.click('[data-mark="got"]');
+  await next(p); await ready(p);
+  check('Next question moves on and starts at try 1 again', (await text(p, '#progress')) === 'Question 2 of 2', await text(p, '#progress'));
+  await startAnswer(p); await p.fill('#answer', 'other question'); await finish(p); await p.click('[data-mark="partly"]'); await next(p);
+  await p.waitForSelector('#finished:not([hidden])');
+  const h = (await history(p))[0];
+  check('every try is saved in History with its try number and its own mark', h.results.length === 3 && h.results.map((r) => r.attempt).join() === '1,2,1' && h.results.map((r) => r.mark).join() === 'missed,got,partly' && h.results[1].answer === 'second try', JSON.stringify(h.results.map((r) => [r.attempt, r.mark])));
+  const sum = await text(p, '#finished-body');
+  check('the summary counts each question once, by its final try, lists every try and notes the extra one', sum.includes('2 of 2 question(s) asked') && sum.includes('1 extra try') && sum.includes('1 got it · 1 partly · 0 missed') && sum.includes('(try 2,'), sum.slice(0, 300));
+  check('no page errors', p.errors.length === 0, p.errors.join());
+  await p.context().close();
+}
+
 /* ===== 14. Repeat: only in Ready; it starts no timer and captures nothing ===== */
 {
   const p = await newPage(b, { init: [SPEECH] });

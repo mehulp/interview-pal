@@ -67,7 +67,7 @@ const MOBILE = { width: 390, height: 800 };
   check('voice and device notes are quiet supporting text', quiet <= 14.5, quiet);
   check('the Self-view button is with the portrait, End session is apart from the routine buttons',
     (await box(p, '#selfview-btn')).x < col.r && (await box(p, '#end-btn')).y > (await box(p, '#primary-btn')).b + 40 && (await p.evaluate(() => !!document.querySelector('.session-end #end-btn'))));
-  check('one main button (Start answer); Listen again, Repeat, Skip and Show/Hide are quieter secondary buttons', await p.evaluate(() => document.querySelector('.primary-actions #primary-btn').classList.contains('big') && [...document.querySelectorAll('.primary-actions button:not(#primary-btn), .secondary-actions button')].every((x) => x.classList.contains('small'))));
+  check('one main button (Start answer); Listen again, Answer again, Repeat, Skip and Show/Hide are quieter secondary buttons', await p.evaluate(() => document.querySelector('.primary-actions #primary-btn').classList.contains('big') && [...document.querySelectorAll('.primary-actions button:not(#primary-btn), .secondary-actions button')].every((x) => x.classList.contains('small'))));
   check('the other screens keep their width', await (async () => { const w = []; for (const s of ['questions', 'history', 'settings']) { await tab(p, s); w.push((await box(p, `#screen-${s}`)).w); } return w.every((x) => x <= 900); })());
   await p.context().close();
 }

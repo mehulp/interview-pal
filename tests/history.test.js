@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildSessionRecord, addSession, removeSession, MAX_SESSIONS, summarize, isWeak, weakSpots,
-  formatDuration, describeSession, outcomeOf,
+  formatDuration, describeSession, outcomeOf, finalAttempts,
 } from '../src/history.js';
 
 const options = { mode: 'practice', difficulty: 'medium', order: 'serial', level: 'all' };
@@ -13,6 +13,41 @@ const results = [
   { question: 'd?', topic: 'Tech', set: 'Tech', skipped: true },
 ];
 const record = (extra = {}) => buildSessionRecord({ options, results, total: 5, startedAt: 1000, endedAt: 61000, completed: false, ...extra });
+
+/* ---------- Answer again: each question counts once, by its final try ---------- */
+
+test('finalAttempts: one result per question, the latest handed-in try', () => {
+  const tries = [
+    { question: 'a?', answer: 'first', mark: 'missed' },
+    { question: 'a?', answer: 'second', mark: 'partly', attempt: 2 },
+    { question: 'a?', answer: 'third', mark: 'got', attempt: 3 },
+    { question: 'b?', answer: 'only', mark: 'partly' },
+    { question: 'c?', answer: 'kept', mark: 'got' },
+    { question: 'c?', skipped: true, attempt: 2 }, // a skipped retry does not undo the answer before it
+    { question: 'd?', answer: 'half', incomplete: true },
+  ];
+  assert.deepEqual(finalAttempts(tries).map((r) => r.answer), ['third', 'only', 'kept', 'half']);
+  assert.deepEqual(finalAttempts([{ question: 'e?', skipped: true }, { question: 'e?', skipped: true, attempt: 2 }]).length, 1);
+  assert.deepEqual(finalAttempts(undefined), []);
+  // old records have no attempt: every result is its own question, as before
+  assert.equal(finalAttempts(results).length, results.length);
+});
+
+test('summarize counts each question once and notes the extra tries; every try is kept in the record', () => {
+  const tries = [
+    { question: 'a?', answer: 'x', mark: 'missed' },
+    { question: 'a?', answer: 'y', mark: 'got', attempt: 2 },
+    { question: 'b?', answer: 'z', mark: 'partly' },
+  ];
+  const r = buildSessionRecord({ options, results: tries, total: 2, startedAt: 0, endedAt: 1000, completed: true });
+  assert.deepEqual(r.results.map((x) => x.attempt), [1, 2, 1]);
+  const s = summarize(r);
+  assert.equal(s.asked, 2);
+  assert.deepEqual(s.marks, { got: 1, partly: 1, missed: 0 });
+  assert.equal(s.extraTries, 1);
+  assert.match(describeSession(r).detail, /2 of 2 questions/);
+  assert.equal(summarize(record()).extraTries, 0);
+});
 
 test('a record keeps only the useful fields and works out the duration', () => {
   const r = record();

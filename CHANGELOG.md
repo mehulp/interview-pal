@@ -4,6 +4,7 @@ All notable changes to InterviewPal. Dates are when the work was finished.
 
 ## Unreleased (after launch)
 
+- **Practise one question until it is right:** **Practise this question** in the question library opens setup with only that question ticked (for this visit), and **Answer again** in every review asks the same question once more. Every try is kept in History and the summary; counts, weak questions and the report to Study Hub use each question's final try.
 - **Restoring a backup shows where the questions went:** Import sets now opens the first set that received questions and names it in the message ("Imported 13 question(s) into the new set … It is now open above."). An unsaved question edit is never switched away from.
 
 ## Unreleased (launch preparation, 28 Nov 2026)

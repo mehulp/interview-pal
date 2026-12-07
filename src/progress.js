@@ -1,6 +1,6 @@
 // Progress: turns the saved history into the numbers for the Progress view.
 // No page code here, so it is easy to test. "now" can be passed in, so tests are repeatable.
-import { summarize, isWeak } from './history.js';
+import { summarize, isWeak, finalAttempts } from './history.js';
 
 export const NO_TOPIC = 'No topic set';
 
@@ -58,7 +58,7 @@ export function sessionsPerDay(history, days = 14, now = Date.now()) {
 export function topicHeat(history, limit = 12) {
   const topics = new Map();
   for (const record of history) {
-    for (const r of record.results) {
+    for (const r of finalAttempts(record.results)) { // a question answered again counts once, by its final try
       if (r.incomplete || r.skipped || (r.score === null && !r.mark)) continue; // nothing was judged
       const name = r.topic || NO_TOPIC;
       const t = topics.get(name) || { topic: name, answered: 0, weak: 0 };
@@ -108,7 +108,7 @@ export function weakQuestions(history, sets, limit = 10) {
   for (const set of sets) for (const q of set.questions) if (!library.has(norm(q.question))) library.set(norm(q.question), { ...q, set: set.name });
   const latest = new Map(); // question -> its newest result
   for (const session of history) {
-    for (const r of [...(session.results || [])].reverse()) { // later in a session = newer
+    for (const r of [...finalAttempts(session.results)].reverse()) { // later in a session = newer; one per question
       if (r.incomplete) continue; // never scored, so it says nothing either way
       const key = norm(r.question);
       if (!latest.has(key)) latest.set(key, r);

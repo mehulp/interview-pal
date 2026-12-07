@@ -3,7 +3,8 @@
 //
 // A session record looks like:
 //   { id, startedAt, endedAt, durationSec, completed, mode, difficulty, order, level, total, answersVisible,
-//     sets: [names], results: [ one entry per question that was answered, skipped or timed out ] }
+//     sets: [names], results: [ one entry per try at a question: answered, skipped or timed out ] }
+// A question answered again (Answer again) has one result per try, one after another, with `attempt` 2, 3, ...
 import { newId } from './sets.js';
 
 export const MAX_SESSIONS = 200; // only the latest sessions are kept
@@ -49,7 +50,20 @@ function cleanResult(r) {
     noAnswer: Boolean(r.noAnswer),
     noReference: Boolean(r.noReference),
     feedbackSkipped: Boolean(r.feedbackSkipped),
+    attempt: Number.isInteger(r.attempt) && r.attempt > 1 ? r.attempt : 1, // Answer again: which try this was
   };
+}
+
+// Each question's final try. A question answered again has several results in a row (attempt 2, 3, ... follow the
+// first try); everything that counts questions uses one result per question: its latest handed-in try (not skipped,
+// not incomplete), or its latest try when none was handed in. Old records have no `attempt`: every result counts.
+export function finalAttempts(results) {
+  const questions = [];
+  for (const r of results || []) {
+    if (r.attempt > 1 && questions.length) questions[questions.length - 1].push(r);
+    else questions.push([r]);
+  }
+  return questions.map((tries) => [...tries].reverse().find((r) => !r.skipped && !r.incomplete) || tries[tries.length - 1]);
 }
 
 export function buildSessionRecord({ options, results, total, startedAt, completed, endedAt = Date.now() }) {
@@ -77,7 +91,7 @@ export const removeSession = (history, id) => history.filter((s) => s.id !== id)
 /* ---------- Numbers for the summary ---------- */
 
 export function summarize(record) {
-  const results = record.results;
+  const results = finalAttempts(record.results); // one per question: retries never inflate the counts
   // An incomplete answer is never part of a score, an average or the self-mark totals
   const judged = results.filter((r) => !r.incomplete);
   const scored = judged.filter((r) => r.score !== null);
@@ -95,6 +109,7 @@ export function summarize(record) {
     marks,
     markedCount: marks.got + marks.partly + marks.missed,
     durationSec: record.durationSec,
+    extraTries: record.results.length - results.length, // Answer again: tries beyond the first
   };
 }
 

@@ -12,7 +12,7 @@
 //         address from the configured Study Hub origin: a web address is never taken from the link)
 import { normalize, newId, createSet } from './sets.js';
 import { clone } from './library.js';
-import { outcomeOf } from './history.js';
+import { outcomeOf, finalAttempts } from './history.js';
 
 // Where "Back to study plan" goes. Only these two origins are ever used (trusted configuration, never taken from a link):
 //   local   Study Hub's Vite dev server
@@ -337,14 +337,16 @@ export function studyHubPlanUrl(planId, origin = studyHubOrigin()) {
 
 // What goes back to Study Hub about a finished linked session: counts only, never answers (Study Hub records it on the plan;
 // docs/study-hub-integration.md, "Practice results"). null when nothing was answered, so there is nothing worth recording.
+// A question answered again counts once, by its final try (finalAttempts), so retries never inflate the counts.
 export function practiceReport(record) {
   if (!record || !record.results?.length) return null;
-  const marks = (m) => record.results.filter((r) => r.mark === m).length;
+  const results = finalAttempts(record.results);
+  const marks = (m) => results.filter((r) => r.mark === m).length;
   const cap = (n) => Math.max(0, Math.min(100, n));
   return {
     session: String(record.id),
-    questions: cap(Math.max(record.total || 0, record.results.length)),
-    answered: cap(record.results.filter((r) => outcomeOf(r).key === 'answered').length),
+    questions: cap(Math.max(record.total || 0, results.length)),
+    answered: cap(results.filter((r) => outcomeOf(r).key === 'answered').length),
     got: cap(marks('got')),
     partly: cap(marks('partly')),
     missed: cap(marks('missed')),

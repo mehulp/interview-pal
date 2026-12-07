@@ -4,6 +4,7 @@
 //   opening  before the first question
 //   next     before each later question
 //   repeat   when you ask to hear a question again
+//   again    before the same question, when you choose Answer again
 //   timeUp   when your answer time runs out
 //   closing  at the end of the session
 
@@ -19,6 +20,7 @@ const PHRASES = {
       'Good. Ready for the next one?',
     ],
     repeat: ['Of course, let me say that again.', 'No problem, here it is once more.'],
+    again: ["Let's have another go at this one.", 'Sure, take another try.'],
     timeUp: [
       "That's the time, but well done. Let's move on.",
       "We're out of time for that one, and that's fine. On to the next.",
@@ -36,6 +38,7 @@ const PHRASES = {
     ],
     next: ['Thank you. Next question.', "Okay. Let's move to the next question.", 'Right. Moving on.'],
     repeat: ["Sure, I'll repeat that.", 'Let me say that again.'],
+    again: ["Okay, let's try that one again.", 'One more time.'],
     timeUp: ["That's time. Let's move to the next question.", "I'll stop you there for time. Next question."],
     closing: [
       "That's the end of the interview. Thank you for your time.",
@@ -47,6 +50,7 @@ const PHRASES = {
     opening: ["Let's get straight into it. First question.", 'We have a lot to cover. First question.'],
     next: ['Next.', 'Moving on.', 'Next question.'],
     repeat: ['Repeat.', 'Again.'], // not used while repeat is switched off on hard
+    again: ['Again.', 'Once more.'],
     timeUp: ["Time. Moving on.", "That's time. Next."],
     closing: ["That's it. Thank you.", "We're done. Thanks for your time."],
   },

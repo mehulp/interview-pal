@@ -114,13 +114,14 @@ export const needsLeaveConfirmation = (phase) => ACTIVE_PHASES.includes(phase);
 //   finish   Finish answer was pressed               timeup   the interview countdown ran out
 //   skip     Skip was pressed                        handed   the answer became a result (go to review)
 //   advance  a skipped answer moves straight on      next     Next question was pressed
-//   end      End session (or leaving) was triggered  done     ending finished
+//   again    Answer again was pressed (same question) end      End session (or leaving) was triggered
+//   done     ending finished
 const PHASE_TRANSITIONS = {
   asking: { spoken: 'ready', skip: 'finishing', end: 'ending' },
   ready: { start: 'answering', timeup: 'finishing', skip: 'finishing', end: 'ending' },
   answering: { finish: 'finishing', timeup: 'finishing', skip: 'finishing', end: 'ending' },
   finishing: { handed: 'review', advance: 'asking', end: 'ending' },
-  review: { next: 'asking', end: 'ending' },
+  review: { next: 'asking', again: 'asking', end: 'ending' },
   ending: { done: 'finished' },
 };
 export const nextPhase = (phase, event) => PHASE_TRANSITIONS[phase]?.[event] ?? phase;
@@ -155,17 +156,24 @@ export function unfinishedAnswer({ phase, text, submitted = false }) {
 
 export function createSession(questions) {
   let index = 0;
-  const results = []; // one record per question, filled in as you go
+  let attempt = 1; // which try at the current question (Answer again adds one)
+  const results = []; // one record per try, filled in as you go
   return {
     total: questions.length,
     results,
     current: () => questions[index],
     position: () => index + 1,
+    attempt: () => attempt,
     record: (result) => results.push(result),
     // Move to the next question. Returns false when there are no more.
     advance() {
       index++;
+      attempt = 1;
       return index < questions.length;
+    },
+    // Answer again: the same question, one more try.
+    again() {
+      attempt++;
     },
   };
 }

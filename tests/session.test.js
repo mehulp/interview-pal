@@ -111,6 +111,24 @@ test('a session moves through its questions and collects results', () => {
   assert.equal(s.results.length, 1);
 });
 
+test('Answer again: the same question, one more try; moving on starts at try 1 again', () => {
+  const s = createSession([{ question: 'a?' }, { question: 'b?' }]);
+  assert.equal(s.attempt(), 1);
+  s.record({ question: 'a?', attempt: s.attempt() });
+  s.again();
+  assert.equal(s.current().question, 'a?');
+  assert.equal(s.position(), 1);
+  assert.equal(s.attempt(), 2);
+  s.record({ question: 'a?', attempt: s.attempt() });
+  assert.equal(s.advance(), true);
+  assert.equal(s.attempt(), 1);
+  assert.equal(s.results.length, 2);
+  // only from review, like Next
+  assert.equal(nextPhase('review', 'again'), 'asking');
+  assert.equal(phaseAllows('review', 'again'), true);
+  for (const phase of ['asking', 'ready', 'answering', 'finishing']) assert.equal(phaseAllows(phase, 'again'), false, phase);
+});
+
 test('formatTime', () => {
   assert.equal(formatTime(0), '0:00');
   assert.equal(formatTime(65), '1:05');

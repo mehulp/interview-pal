@@ -128,6 +128,7 @@ stateDiagram-v2
     finishing --> review: handed in once
     finishing --> asking: Skip (straight to the next question)
     review --> asking: Next question
+    review --> asking: Answer again (same question, next try)
     review --> finished: Finish session (last question)
     finishing --> finished: last question skipped
     asking --> finished: End session
@@ -150,7 +151,7 @@ Details that keep this safe:
 - **A hard timeout hands in once and stops.** The timeout runs the same finishing path as Finish answer, then opens the review; it does not advance to the next question.
 - **An "epoch token".** Every question run gets an id (`runId`). If the user skips, ends the session or the timer fires, any older waiting code sees a stale id and quietly stops. The recogniser uses the same idea (`sessionId`), so an old timeout can't end a newer listening session.
 - **Ending happens once, and finishes what is under way.** Every way of ending (the End buttons, leaving the tab, the last question) goes through one `finishSession`, which returns the same promise if it is already running. If an answer was being handed in (Finish, Skip or time up), ending waits for that to become a result with its own outcome, and the hand-in does not go on to review, ask Coach or ask the next question. Then the phase becomes `ending` (buttons off, last spoken words awaited, a recording in progress stopped), an answer that was started but not handed in is saved as `incomplete`, and the summary is shown. Starting is guarded the same way (a start token and a `starting` flag), and `selfview.js` numbers its camera requests so a late permission is released.
-- **The review never advances by itself.** Choosing a self-mark only records it (`aria-pressed`); Next question is a separate button. Coach feedback loads inside the review; Try again re-marks the same result (never a second one) and Skip feedback keeps the result without a score. With no text there is no Coach request at all (a recording is never sent anywhere): the review explains and offers typing the response or continuing without feedback.
+- **The review never advances by itself.** Choosing a self-mark only records it (`aria-pressed`); Next question is a separate button. **Answer again** (the `again` event, review only) asks the same question once more as a new try: the session's `attempt()` goes up, each try is its own result with `attempt`, and everything that counts questions (summary, History, progress, weak questions, the Study Hub report) uses each question's final try through `finalAttempts` in `history.js`. Coach feedback loads inside the review; Try again re-marks the same result (never a second one) and Skip feedback keeps the result without a score. With no text there is no Coach request at all (a recording is never sent anywhere): the review explains and offers typing the response or continuing without feedback.
 - **One pending recording at a time.** If one is still unsaved when the next answer would record, `beginForAnswer` returns `blocked` and the panel explains save, download or discard, with an explicit "Continue without recording" for that answer only.
 
 ## 7. One Coach answer, end to end

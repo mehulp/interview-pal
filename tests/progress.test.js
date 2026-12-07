@@ -101,3 +101,11 @@ test('weakQuestions: the latest result decides, only library questions, newest f
   assert.equal(weakQuestions(history, sets, 2).length, 2);
   assert.deepEqual(weakQuestions([], sets), []);
 });
+
+test('weak questions and the topic heat map use each question\'s final try', () => {
+  const r = (question, over = {}) => ({ question, topic: 'T', answer: 'words', skipped: false, timedOut: false, incomplete: false, mark: '', score: null, ...over });
+  const history = [{ results: [r('A?', { mark: 'missed' }), r('A?', { mark: 'got', attempt: 2 }), r('B?', { mark: 'got' }), r('B?', { mark: 'partly', attempt: 2 })] }];
+  const sets = [{ name: 'S', questions: [{ question: 'A?' }, { question: 'B?' }] }];
+  assert.deepEqual(weakQuestions(history, sets).map((q) => q.question), ['B?']); // A was put right on its second try
+  assert.deepEqual(topicHeat(history).map((t) => [t.topic, t.weak, t.answered]), [['T', 1, 2]]);
+});
