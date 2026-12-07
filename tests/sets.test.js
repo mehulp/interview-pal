@@ -96,6 +96,23 @@ test('importing a set does not skip a question that only exists in another set',
   assert.equal(sets[1].questions[0].answer, 'mine');
 });
 
+test('importing reports which sets received questions, in file order', () => {
+  const sets = twoSets(); // Leadership, Technical
+  addQuestions(sets, sets[1].id, [{ question: 'Old?' }]);
+  const r = mergeImport(sets, [
+    { name: 'New one', questions: [{ question: 'N1?' }, { question: 'N2?' }] },
+    { name: 'technical', questions: [{ question: 'Old?' }, { question: 'T2?' }] }, // merged: one duplicate, one new
+    { name: 'Leadership', questions: [{ question: '  ' }] }, // nothing to add: not listed
+    { name: 'NEW ONE', questions: [{ question: 'N3?' }] }, // the same set again: counted once
+  ]);
+  assert.deepEqual(r.sets.map(({ name, added, created }) => ({ name, added, created })), [
+    { name: 'New one', added: 3, created: true },
+    { name: 'Technical', added: 1, created: false },
+  ]);
+  assert.equal(r.sets[0].id, sets.find((s) => s.name === 'New one').id);
+  assert.equal(r.added, 4);
+});
+
 test('importing twice adds nothing the second time', () => {
   const sets = twoSets();
   const data = [{ name: 'Leadership', questions: [{ question: 'Q1?' }] }];

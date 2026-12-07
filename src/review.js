@@ -702,6 +702,19 @@ function exportAll() {
 }
 $('export-btn').addEventListener('click', exportAll);
 
+// The message after Import sets: how many questions, where they went, and which set is now open.
+function importSummary(added, created, filled, kept) {
+  if (!filled.length) return created ? `Created ${created} new set(s), but no new questions were added.` : 'No new questions were added.';
+  const first = filled[0];
+  const into = filled.length === 1
+    ? `into ${first.created ? 'the new set ' : ''}"${first.name}"`
+    : `into ${filled.length} sets` + (created ? ` (${created} new)` : '');
+  const shown = kept
+    ? `You have an unsaved edit open, so "${first.name}" was not opened: choose it in the Set list when you are done.`
+    : filled.length === 1 ? 'It is now open above.' : `"${first.name}" is now open above; the others are in the Set list.`;
+  return `Imported ${added} question(s) ${into}. ${shown}`;
+}
+
 $('import-btn').addEventListener('click', async () => {
   const file = $('import-input').files[0];
   const status = $('backup-status');
@@ -709,11 +722,15 @@ $('import-btn').addEventListener('click', async () => {
   try {
     const imported = parseImport(await file.text()); // throws a plain message if the file is not valid: nothing has changed yet
     const next = clone(sets);
-    const { added, skipped, created } = mergeImport(next, imported);
+    const { added, skipped, created, sets: filled } = mergeImport(next, imported);
     if (!commit(next)) { status.textContent = 'Nothing was imported: this browser could not store the sets (storage may be blocked or full). Your existing sets are unchanged.'; return; }
     ensureIds(sets);
+    // Open the first set that received questions, so the import is visible, unless that would lose an unsaved edit
+    const first = filled[0];
+    const kept = Boolean(first) && dirty() && first.id !== activeId;
+    if (first && !dirty()) openSet(first.id);
     render();
-    status.textContent = [`Imported ${added} question(s)` + (created ? `, created ${created} new set(s).` : '.'), describeSkipped(skipped)].filter(Boolean).join(' ');
+    status.textContent = [importSummary(added, created, filled, kept), describeSkipped(skipped)].filter(Boolean).join(' ');
   } catch (err) {
     status.textContent = `Import failed. Nothing was changed. ${err.message}`;
   }

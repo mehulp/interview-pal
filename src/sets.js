@@ -113,14 +113,17 @@ export function parseImport(text) {
 
 // Merge imported sets into the current ones. A set with the same name is merged into;
 // a new name creates a new set. Duplicate questions are skipped.
-// Returns { added, skipped, created }.
+// Returns { added, skipped, created, sets }, where `sets` lists the sets that received questions, in file order:
+// [{ id, name, added, created }] (created: the set is new). The screen uses it to open the first one.
 export function mergeImport(sets, imported) {
   let added = 0;
   let created = 0;
   const skipped = [];
+  const filled = [];
   for (const imp of imported) {
     let target = sets.find((s) => normalize(s.name) === normalize(imp.name));
-    if (!target) {
+    const isNew = !target;
+    if (isNew) {
       target = createSet(imp.name);
       sets.push(target);
       created++;
@@ -128,6 +131,10 @@ export function mergeImport(sets, imported) {
     const result = addQuestions(sets, target.id, imp.questions);
     added += result.added;
     skipped.push(...result.skipped);
+    if (!result.added) continue;
+    const seen = filled.find((f) => f.id === target.id); // a file can name the same set twice
+    if (seen) seen.added += result.added;
+    else filled.push({ id: target.id, name: target.name, added: result.added, created: isNew });
   }
-  return { added, skipped, created };
+  return { added, skipped, created, sets: filled };
 }

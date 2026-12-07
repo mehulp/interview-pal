@@ -2,6 +2,10 @@
 
 All notable changes to InterviewPal. Dates are when the work was finished.
 
+## Unreleased (after launch)
+
+- **Restoring a backup shows where the questions went:** Import sets now opens the first set that received questions and names it in the message ("Imported 13 question(s) into the new set … It is now open above."). An unsaved question edit is never switched away from.
+
 ## Unreleased (launch preparation, 28 Nov 2026)
 
 - **Question packs** on the Questions tab: every curated pack and the demo set, with Add, then Practise (and Update when a pack improves). Five new packs, reviewed: Caching, Message Queues, Rate Limiting, STAR Stories and Engineering Leadership.

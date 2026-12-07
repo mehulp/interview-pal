@@ -451,9 +451,11 @@ const restore = async (p, file) => {
     { name: 'alpha', questions: [{ question: 'HOW do you delegate?', answer: 'dup' }, { question: 'New from backup', answer: 'ok', topic: 'T', level: 'easy' }] },
     { name: 'Gamma', questions: [{ question: 'How do you delegate?', answer: 'same text, other set' }] },
   ] };
+  await sel(p, 'sb'); // Beta is open: the restore must open Alpha, the first set that received questions
   await restore(p, { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
   const st = await stored(p);
-  check('a valid backup merges same-name sets (case-insensitive), skips within-set duplicates, creates new sets, allows the same question across sets', st.find((s) => s.name === 'Alpha').questions.length === 7 && st.some((s) => s.name === 'Gamma' && s.questions.length === 1) && (await text(p, '#backup-status')).includes('created 1 new set') && (await text(p, '#backup-status')).includes('Skipped 1'), await text(p, '#backup-status'));
+  check('a valid backup merges same-name sets (case-insensitive), skips within-set duplicates, creates new sets, allows the same question across sets', st.find((s) => s.name === 'Alpha').questions.length === 7 && st.some((s) => s.name === 'Gamma' && s.questions.length === 1) && (await text(p, '#backup-status')).includes('into 2 sets (1 new)') && (await text(p, '#backup-status')).includes('Skipped 1'), await text(p, '#backup-status'));
+  check('after a restore into several sets, the first one that received questions is open and named; the others are pointed to', (await text(p, '#set-name')) === 'Alpha' && (await p.inputValue('#set-select')) === 'sa' && (await text(p, '#backup-status')).includes('"Alpha" is now open above; the others are in the Set list.'), await text(p, '#backup-status'));
   check('existing IDs are untouched', st.find((s) => s.name === 'Alpha').questions.slice(0, 6).map((x) => x.id).join() === 'a1,a2,a3,a4,a5,a6');
   const before = JSON.stringify(await stored(p));
   await restore(p, { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"other"}') });
@@ -461,6 +463,16 @@ const restore = async (p, file) => {
   await p.evaluate(() => { window.__failSave = true; });
   await restore(p, { name: 'ok.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'interviewpal', version: 1, sets: [{ name: 'Delta', questions: [{ question: 'D?' }] }] })) });
   check('a backup that cannot be saved leaves the live sets unchanged and says nothing was imported', (await text(p, '#backup-status')).startsWith('Nothing was imported') && !(await p.locator('#set-select option').allInnerTexts()).join().includes('Delta') && JSON.stringify(await stored(p)) === before);
+  // A restore that creates one set opens it and says so (the owner's report, 7 Dec 2026: the import looked like it did nothing)
+  await p.evaluate(() => { window.__failSave = false; });
+  await sel(p, 'sb');
+  const backupFile = (sets) => ({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'interviewpal', version: 1, sets })) });
+  await restore(p, backupFile([{ name: 'Epsilon', questions: [{ question: 'E1?' }, { question: 'E2?' }] }]));
+  check('a restore that creates a set opens that set and names it', (await text(p, '#set-name')) === 'Epsilon' && (await names(p)).join() === 'E1?,E2?' && (await text(p, '#backup-status')) === 'Imported 2 question(s) into the new set "Epsilon". It is now open above.', await text(p, '#backup-status'));
+  // An unsaved edit is never lost to that switch
+  await p.locator('#q-list .q-row').first().click(); await p.click('#q-edit'); await p.fill('#q-f-question', 'E1 being edited?');
+  await restore(p, backupFile([{ name: 'Zeta', questions: [{ question: 'Z1?' }] }]));
+  check('with an unsaved edit open, the restore does not switch sets, keeps the edit and says which set to choose', (await text(p, '#set-name')) === 'Epsilon' && (await vis(p, '#q-form')) && (await p.inputValue('#q-f-question')) === 'E1 being edited?' && (await text(p, '#backup-status')).includes('"Zeta" was not opened: choose it in the Set list') && (await stored(p)).some((s) => s.name === 'Zeta'), await text(p, '#backup-status'));
   await p.context().close();
 }
 

@@ -891,6 +891,12 @@ InterviewPal and Study Hub share one look so moving between them feels like one 
 - **One-click start from a Study Hub link.** When the pack is not in the library yet, the banner's main button is **Add and start practising**: it adds the pack and ticks only that set (for this visit), so Start is one more click. The rest of the setup is unchanged and still the person's choice.
 - **Practise weak questions.** The History tab's Progress card offers **Practise weak questions** when there are any: questions whose **latest** result in History needs another look: self-marked Missed or Partly, a Coach score of 5 or less (the existing `isWeak` rule), skipped, or timed out with no response. A question answered well since then drops off the list. Only questions still in the library count (matched by text). It opens setup with those questions as a temporary set for this visit (never saved, nothing added to the library), up to 10, most recent first. The rule is `weakQuestions` in `src/progress.js` (tested); `src/focus.js` carries the selection to setup.
 
+## After launch: small fixes (unreleased)
+
+Found by the owner while using the published app (7 Dec 2026). One small commit per fix.
+
+- **Restoring a backup shows where the questions went.** Before, Import sets kept showing the set that was open (often an empty one), so a successful import looked like it had done nothing. Now, after a successful Import sets, the library opens the first set in the file that received questions (a new set, or an existing one it was merged into) and the message names it, for example: *Imported 13 question(s) into the new set "Leadership prep". It is now open above.* When questions went into several sets it names the first and says the others are in the Set list. If an unsaved edit to a question is open, the library does not switch away from it (the edit is kept) and the message says which set to choose afterwards. The file format, the merge and duplicate rules, and the failure messages are unchanged. `mergeImport` also returns which sets received questions (`sets`, in file order; tested).
+
 ## Acceptance criteria for v1
 
 - With no API key, load a .docx with 10 questions, review the extracted pairs, and run a Practice session with difficulty, timer and order.
