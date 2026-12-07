@@ -18,6 +18,7 @@ import {
 import { DEMO_EXPORT, DEMO_SET_NAME } from './demoset.js';
 import { PACKS, PACK_KEYS, getPack, applyPack, packStatus, studyHubOrigin, studyHubPlanUrl } from './packs.js';
 import { onLinkedPlanChange, getLinkedPlan } from './planlink.js';
+import { setFocus } from './focus.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -815,6 +816,17 @@ async function practiseSet(setId) {
   saveSettings({ practiceSets: [setId] });
   document.querySelector('.tabs [data-screen="practice"]').click();
 }
+
+// Practise this question: setup opens with only the selected question ticked, as a temporary choice for this visit
+// (focus.js, like Practise weak questions). Nothing is saved and the saved set choice is not changed.
+$('q-practise').addEventListener('click', async () => {
+  const q = active().questions.find((x) => x.id === selectedId);
+  if (!q || !(await guardEdits('going to the Interview tab'))) return;
+  const text = q.question.trim();
+  const short = text.length > 60 ? `${text.slice(0, 57).trimEnd()}…` : text;
+  setFocus(`One question: "${short}"`, [{ ...q, set: active().name }]);
+  document.querySelector('.tabs [data-screen="practice"]').click();
+});
 
 /* ---------- Curated packs (the Study Hub pilot) ---------- */
 // Add a shipped pack to the library as an ordinary set that remembers the pack's key, version and question IDs, or bring an

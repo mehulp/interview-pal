@@ -192,7 +192,8 @@ export function initPractice(avatar) {
   selfViewBtn.addEventListener('click', () => setSelfView(!selfView.isOn()));
 
   // The sets you can tick for a session. The last choice is remembered (none saved = all ticked).
-  // FOCUS_ID is the temporary "Weak questions" choice (focus.js): offered for this visit only, never saved.
+  // FOCUS_ID is the temporary choice from Practise weak questions or Practise this question (focus.js): offered for this
+  // visit only, never saved.
   const FOCUS_ID = '__focus';
   const selectedSetIds = () => [...document.querySelectorAll('#set-choices input:checked')].map((i) => i.value);
   const savedSetIds = (ids) => ids.filter((id) => id !== FOCUS_ID);

@@ -347,6 +347,25 @@ const NOTES = { name: 'notes.md', mimeType: 'text/markdown', buffer: Buffer.from
   check('no session started (the Start button is still there, no interview)', (await vis(p, '#start-btn')) && !(await vis(p, '#interview')));
   await p.context().close();
 }
+{
+  // Practise this question: setup opens with only that question ticked, for this visit; nothing is saved or changed
+  const p = await newPage(b, { init: [INIT] });
+  await open(p);
+  const setsBefore = JSON.stringify(await stored(p));
+  const before = await settings(p);
+  await pick(p, 'a4');
+  check('a selected question offers Practise this question', await vis(p, '#q-practise'));
+  await p.click('#q-practise');
+  await p.waitForSelector('#setup:not([hidden])');
+  const ticked = p.locator('#set-choices input:checked');
+  check('Practise this question opens setup with only that question ticked, as a choice for this visit', (await ticked.count()) === 1 && (await ticked.getAttribute('value')) === '__focus' && (await ticked.evaluate((e) => e.parentElement.textContent)).includes('One question: "Design a cache" (this visit only)'), await ticked.evaluate((e) => e.parentElement.textContent).catch(() => ''));
+  check('the library and the saved set choice are unchanged, and no session started', JSON.stringify(await stored(p)) === setsBefore && JSON.stringify((await settings(p))?.practiceSets) === JSON.stringify(before?.practiceSets) && (await vis(p, '#start-btn')) && !(await vis(p, '#interview')));
+  // an unsaved edit is guarded, as for Practise this set
+  await tab(p, 'questions'); await pick(p, 'a1'); await p.click('#q-edit'); await p.fill('#q-f-topic', 'unsaved');
+  await p.click('#q-practise').catch(() => {}); // the button is hidden while editing: nothing happens
+  check('while a question is being edited, Practise this question is not offered', !(await vis(p, '#q-practise')) && (await vis(p, '#screen-questions')));
+  await p.context().close();
+}
 
 /* ===== 10. Importing notes: preview first, destination fixed, nothing added until Confirm ===== */
 {
@@ -506,7 +525,7 @@ const restore = async (p, file) => {
   await p.keyboard.press('Enter');
   check('Enter selects the question and moves focus to its heading', (await selectedRow(p)) === 'a3' && (await focusId(p)) === 'q-view-title');
   await p.keyboard.press('Tab');
-  check('the next Tab reaches Edit', (await focusId(p)) === 'q-edit');
+  check('the next Tab reaches Practise this question, then Edit', (await focusId(p)) === 'q-practise' && (await (async () => { await p.keyboard.press('Tab'); return focusId(p); })()) === 'q-edit');
   await p.keyboard.press('Enter');
   await p.keyboard.type(' (edited by keyboard)');
   await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); await p.keyboard.press('Tab');
