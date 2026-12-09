@@ -568,11 +568,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .guard-dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .guard-dialog .buttons { flex-wrap: wrap; }
 .guard-dialog .big { width: auto; }
-/* Setup (Step 5): three sections, a More options disclosure, device checks and the start summary */
+/* Setup (Step 5): the sections, a More options disclosure and the start summary */
 .setup-section { margin: 0 0 22px; padding: 0 0 6px; border-bottom: 1px solid var(--border); }
 .setup-section h3 { margin: 0 0 10px; font-size: 1.1rem; }
-.device-row { align-items: center; gap: 12px; margin: 8px 0 4px; flex-wrap: wrap; }
-.setup-cam { display: block; width: 180px; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); transform: scaleX(-1); background: var(--surface-subtle); margin: 8px 0 4px; }
 .more-options { margin: 0 0 18px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px 12px; background: var(--surface-subtle); }
 .more-options > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .more-options > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }

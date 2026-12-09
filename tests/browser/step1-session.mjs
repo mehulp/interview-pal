@@ -181,8 +181,9 @@ const spoken = (p) => p.evaluate(() => window.__spokenLog.length);
   await p.click('.tabs button[data-screen="questions"]'); await p.click('#demo-btn');
   await tab(p, 'practice');
   await p.evaluate(() => document.querySelectorAll('#set-choices input').forEach((i) => { i.checked = i.parentElement.textContent.includes('Demo'); i.dispatchEvent(new Event('change', { bubbles: true })); }));
-  await p.check('#opt-selfview'); await p.fill('#opt-count', '2');
+  await p.fill('#opt-count', '2');
   await p.click('#start-btn'); await ready(p);
+  await p.click('#selfview-btn'); // self-view asks for the camera; the answer is held back
   await p.click('#end-btn'); await p.waitForSelector('#finished:not([hidden])');
   await p.evaluate(() => window.__camRelease()); // the user clicks Allow, too late
   await p.waitForTimeout(600);

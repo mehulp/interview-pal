@@ -124,15 +124,6 @@
           <label class="seg-opt"><input type="radio" name="setup-method" id="setup-method-type" value="type"> Type</label>
         </fieldset>
         <p class="hint" id="setup-speech-note"></p>
-        <div class="buttons device-row">
-          <button type="button" class="small" id="setup-cam-btn" aria-pressed="false">Preview camera</button>
-        </div>
-        <video id="setup-cam" class="setup-cam" muted playsinline hidden aria-label="Preview of your camera, shown only on this screen"></video>
-        <p class="status" id="setup-cam-note" aria-live="polite"></p>
-        <p class="hint">The preview is only on this screen and stops when you leave setup or start. Allowing the camera for a preview does not record video: that is the Recording choice below.</p>
-        <label class="check">
-          <input type="checkbox" id="opt-selfview"> Keep my camera on during the interview (self-view: only on your screen, never recorded or sent)
-        </label>
         <fieldset class="seg" id="setup-rec-seg">
           <legend class="seg-legend">Recording</legend>
           <label class="seg-opt"><input type="radio" name="setup-rec" id="setup-rec-off" value="off" checked> Off</label>

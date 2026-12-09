@@ -1,6 +1,6 @@
 // The setup screen (UX redesign Step 5): three sections and More options, presets that are only applied when chosen,
-// feedback mapped to Practice/Coach, counts and notes, the start summary, the Microphone choice, the camera preview
-// (cleanup, late permissions), recording resetting to Off, and the right configuration reaching the interview.
+// feedback mapped to Practice/Coach, counts and notes, the start summary, the Microphone choice, no camera on setup
+// (self-view off at every start), recording resetting to Off, and the right configuration reaching the interview.
 // Devices are SIMULATED (fake microphone and camera, stand-in speech recogniser): see README.md.
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -49,7 +49,7 @@ const SETS = [
   check('Guided defaults: reference shown, Relaxed, Self-review, recording Off', (await p.locator('#opt-show-answer').isChecked()) && (await value(p, '#opt-difficulty')) === 'easy' && (await p.locator('#fbk-self').isChecked()) && (await p.locator('#setup-rec-off').isChecked()));
   check('the summary names the questions, preset, method and recording, and a second line has the time limit and feedback', (await text(p, '#start-summary-1')).includes('Guided rehearsal') && (await text(p, '#start-summary-1')).includes('Recording off') && (await text(p, '#start-summary-2')).includes('Time limit: none') && (await text(p, '#start-summary-2')).includes('Feedback: Self-review'), await text(p, '#start-summary-1'));
   check('More options is closed; pressure, accents and experimental recogniser are inside it', !(await p.evaluate(() => document.getElementById('more-options').open)) && !(await vis(p, '#opt-difficulty')) && !(await vis(p, '#opt-ondevice')) && !(await vis(p, '#voice-lang')));
-  check('essentials stay visible: sets, count, order, complexity, presets, feedback, Speak/Type, recording', (await Promise.all(['#set-choices', '#opt-count', '#opt-order', '#opt-level', '#preset-guided', '#fbk-self', '#setup-method-type', '#setup-cam-btn', '#setup-rec-off'].map((s) => vis(p, s)))).every(Boolean));
+  check('essentials stay visible: sets, count, order, complexity, presets, feedback, Speak/Type, recording', (await Promise.all(['#set-choices', '#opt-count', '#opt-order', '#opt-level', '#preset-guided', '#fbk-self', '#setup-method-type', '#setup-rec-off'].map((s) => vis(p, s)))).every(Boolean));
   check('the Microphone choice is inside More options', await p.evaluate(() => !!document.querySelector('#more-options #opt-mic')) && !(await vis(p, '#opt-mic')));
   check('"Question level" is now "Question complexity", with the same values', (await text(p, '#setup')).includes('Question complexity') && !(await text(p, '#setup')).includes('Question level') && (await p.locator('#opt-level option').evaluateAll((o) => o.map((x) => x.value).join())) === 'all,easy,hard');
   await shot(p, 'setup-new-user-desktop', { fullPage: true });
@@ -218,11 +218,8 @@ const SETS = [
   await p.context().close();
 }
 {
-  // The camera and microphone are refused: a clear message, and typing still works
+  // The camera and microphone are refused: typing still works
   const p = await newPage(b, { init: [() => { window.__gum = () => { throw Object.assign(new Error('refused'), { name: 'NotAllowedError' }); }; }] });
-  await p.click('#setup-cam-btn');
-  await p.waitForFunction(() => document.getElementById('setup-cam-note').textContent.length > 0);
-  check('a refused camera says so, and the button returns to Preview camera', (await text(p, '#setup-cam-note')).includes('blocked') && (await text(p, '#setup-cam-btn')) === 'Preview camera' && !(await vis(p, '#setup-cam')));
   await tab(p, 'questions'); await p.click('#demo-btn'); await tab(p, 'practice');
   check('Start is still available', !(await p.locator('#start-btn').isDisabled()));
   await p.fill('#opt-count', '1'); await p.click('#start-btn'); await ready(p); await startAnswer(p); await p.fill('#answer', 'typed anyway'); await finish(p);
@@ -230,49 +227,28 @@ const SETS = [
   await p.context().close();
 }
 
-/* ===== 9. Camera preview: explicit, video only, stops everywhere, late permission released ===== */
+/* ===== 9. No camera on setup: self-view is off at the start of every session, turned on only by its button ===== */
 {
-  const p = await newPage(b, { init: [SPY, () => { window.__gumRelease = null; window.__gumHold = false; window.__gum = (c, real) => (window.__gumHold && c.video ? new Promise((resolve) => { window.__gumRelease = async () => resolve(await real(c)); }) : real(c)); }] });
-  check('nothing asks for the camera until the button is pressed', (await stats(p)).gum === 0);
-  await p.click('#setup-cam-btn');
-  await p.waitForSelector('#setup-cam:not([hidden])');
+  const p = await newPage(b, { init: [SPY] });
+  // An older installation saved "keep my camera on": it is no longer read
+  await p.evaluate(() => localStorage.setItem('interviewpal.settings', JSON.stringify({ selfView: true })));
+  await p.reload();
+  check('there is no camera preview or self-view choice on setup', (await p.locator('#setup-cam-btn, #setup-cam, #opt-selfview').count()) === 0);
+  check('setup never asks for the camera', (await stats(p)).gum === 0);
+  await tab(p, 'questions'); await p.click('#demo-btn'); await tab(p, 'practice');
+  await p.fill('#opt-count', '2'); await p.click('#start-btn'); await ready(p);
+  check('the session starts with self-view off and no camera, even with the old saved setting', (await live(p)) === 0 && !(await vis(p, '#self-view')) && (await p.getAttribute('#selfview-btn', 'aria-pressed')) === 'false');
+  await p.click('#selfview-btn');
+  await p.waitForSelector('#selfview-btn[aria-pressed="true"]', { timeout: 5000 }).catch(() => {}); // set once the camera has started
   const c = await p.evaluate(() => window.__stats.constraints.at(-1));
-  check('the preview asks for the camera only (no microphone), and shows a small picture', c.includes('"video"') && c.includes('"audio":false') && (await live(p)) === 1 && (await p.evaluate(() => document.getElementById('setup-cam').getBoundingClientRect().width)) <= 200);
-  check('the button says Stop preview, and the preview does not record', (await text(p, '#setup-cam-btn')) === 'Stop preview' && (await p.evaluate(() => window.__recorders)) === 0);
-  check('the recording choice is untouched by allowing the preview', await p.locator('#setup-rec-off').isChecked());
-  await p.click('#setup-cam-btn');
-  check('turning it off stops the camera and hides the picture', (await live(p)) === 0 && !(await vis(p, '#setup-cam')));
-  await p.click('#setup-cam-btn'); await p.waitForSelector('#setup-cam:not([hidden])');
-  await tab(p, 'history');
-  check('switching tab stops the preview', (await live(p)) === 0);
-  await tab(p, 'practice');
-  check('and it is off when you come back', !(await vis(p, '#setup-cam')) && (await text(p, '#setup-cam-btn')) === 'Preview camera');
-  // cancelled before ready
-  await p.evaluate(() => { window.__gumHold = true; });
-  await p.click('#setup-cam-btn'); await p.click('#setup-cam-btn');
-  await p.evaluate(() => window.__gumRelease());
-  await p.waitForTimeout(600);
-  check('a camera permission answered after Stop is released at once; no picture appears', (await live(p)) === 0 && !(await vis(p, '#setup-cam')));
-  await p.evaluate(() => { window.__gumHold = false; });
-  // Start ends a running preview; session self-view is its own choice
-  await tab(p, 'questions'); await p.click('#demo-btn'); await tab(p, 'practice');
-  await p.click('#setup-cam-btn'); await p.waitForSelector('#setup-cam:not([hidden])');
-  await p.fill('#opt-count', '1'); await p.click('#start-btn');
-  check('pressing Start ends the preview at once', (await live(p)) === 0);
-  await ready(p);
-  check('with self-view not chosen, no camera is on during the interview (the preview was not consent)', (await live(p)) === 0 && !(await vis(p, '#self-view')));
+  check('the Self-view button turns the camera on (video only, no microphone), and says so', c.includes('"video"') && c.includes('"audio":false') && (await live(p)) === 1 && (await vis(p, '#self-view')) && (await p.getAttribute('#selfview-btn', 'aria-pressed')) === 'true', JSON.stringify({ c, live: await live(p), vis: await vis(p, '#self-view'), pressed: await p.getAttribute('#selfview-btn', 'aria-pressed') }));
+  check('self-view records nothing', (await p.evaluate(() => window.__recorders)) === 0);
   await p.click('#end-btn'); await p.waitForSelector('#finished:not([hidden])');
-  check('no recorder was ever created', (await p.evaluate(() => window.__recorders)) === 0);
-  await p.context().close();
-}
-{
-  // Self-view chosen in setup is the session's camera; the preview does not leak into it
-  const p = await newPage(b);
-  await tab(p, 'questions'); await p.click('#demo-btn'); await tab(p, 'practice');
-  await p.click('#setup-cam-btn'); await p.waitForSelector('#setup-cam:not([hidden])');
-  await p.check('#opt-selfview'); await p.fill('#opt-count', '1'); await p.click('#start-btn'); await ready(p);
-  await p.waitForFunction(() => document.getElementById('self-view').srcObject !== null);
-  check('with self-view chosen exactly one camera is live (the preview was released, the session has its own)', (await live(p)) === 1);
+  check('ending the session turns the camera off', (await live(p)) === 0);
+  check('turning self-view on saves nothing (the old setting is left as it was, unread)', (await settings(p)).selfView === true);
+  await p.click('#again-btn'); await p.click('#start-btn'); await ready(p);
+  check('the next session starts with self-view off again', (await live(p)) === 0 && (await p.getAttribute('#selfview-btn', 'aria-pressed')) === 'false');
+  check('no page errors', p.errors.length === 0, p.errors.join());
   await p.context().close();
 }
 
@@ -312,7 +288,7 @@ const SETS = [
   const order = [];
   await p.focus('#opt-count');
   for (let i = 0; i < 60; i++) { await p.keyboard.press('Tab'); order.push(await p.evaluate(() => document.activeElement.id || document.activeElement.tagName)); if (order.at(-1) === 'start-btn') break; }
-  check('Tab reaches the controls in a sensible order and ends at Start', order.at(-1) === 'start-btn' && order.includes('setup-cam-btn') && order.indexOf('fbk-self') < order.indexOf('setup-cam-btn'), order.join(' '));
+  check('Tab reaches the controls in a sensible order and ends at Start', order.at(-1) === 'start-btn' && order.includes('setup-method-type') && order.indexOf('fbk-self') < order.indexOf('setup-method-type'), order.join(' '));
   await p.keyboard.press('Enter');
   await ready(p);
   check('Enter on Start starts the interview', await vis(p, '#interview'));

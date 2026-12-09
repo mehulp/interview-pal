@@ -26,6 +26,7 @@ export function presetSettings(id) {
 }
 
 // Which saved keys mean "the person has used setup before". If none exists this is a genuinely new installation.
+// (selfView is no longer saved, but an older installation may still have it: it still counts as having used setup.)
 const PRACTICE_KEYS = ['mode', 'practiceOrder', 'practiceLevel', 'practiceDifficulty', 'practiceCount', 'practiceSelfMark',
   'showModelAnswer', 'practiceEasyTimer', 'practiceSets', 'coachSpeak', 'selfView', 'preset', 'answerMethod'];
 export function isNewInstall(stored) {

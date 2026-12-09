@@ -100,7 +100,7 @@ Until an API key is saved in Settings, Coach mode is disabled in the mode picker
     - **Automatic (the default choice):** the interviewer is picked when a session starts. An interviewer marked for a difficulty in `interviewers.json` (for example `"difficulty": ["hard"]` for a tough-looking interviewer) is used for that difficulty. Otherwise one of the unmarked interviewers is picked at random, avoiding the same face twice in a row when there is a choice. The user can still pick one interviewer, or the drawn face, by hand.
     - With "reduce motion" switched on, nothing moves. A still frame is shown for each state.
     - The face is shown large and centred, so the eyes are near the top of the picture and close to the webcam.
-8. **Self-view (optional, off by default).** A small mirrored picture of the user's own camera in the corner of the interview screen, to help with eye contact and posture. It uses the camera only to show the picture on screen. It never records, saves, uploads or analyses anything, never uses the microphone, and switches off when the session ends or the tab is left. It can be turned on at setup or with a button during the interview.
+8. **Self-view (optional, off by default).** A small mirrored picture of the user's own camera in the corner of the interview screen, to help with eye contact and posture. It uses the camera only to show the picture on screen. It never records, saves, uploads or analyses anything, never uses the microphone, and switches off when the session ends or the tab is left. It can be turned on at setup or with a button during the interview. *(Since the UI simplification, Phase 2, it is off at the start of every session and turned on only with the Self-view button; it is no longer a setup choice.)*
 9. **Practice mode loop.** Spoken questions with difficulty, tone, timer, order, repeat and skip rules, and optional self-marking, as described above.
 10. **Coach mode.** AI scoring and feedback for each answer, as described above.
 11. **Session summary and history (lean version).**
@@ -722,7 +722,7 @@ A **More options** disclosure holds: **Interview pressure** (see below) and the 
 ### Device checks
 
 - **Test microphone** reuses the existing microphone check (`miccheck.js`, also used on the Settings tab) through one shared controller. It opens the chosen microphone and draws a level meter. It never records, saves, transcribes or sends anything. It stops by itself after 15 seconds, when pressed again, when the microphone choice changes, when the tab is left, when Start is pressed, or when the page is hidden. A permission that is answered late is released at once. *(Removed in the UI simplification, Phase 2.)*
-- **Preview camera** is requested only when pressed, shows a small mirrored picture on the setup screen, and stops when turned off, when the tab is left, when Start is pressed, or if the request is cancelled before it is ready (a late permission is released). It is the same camera owner logic as self-view. **Allowing the preview is not consent to record video**: the recording choice is separate.
+- **Preview camera** is requested only when pressed, shows a small mirrored picture on the setup screen, and stops when turned off, when the tab is left, when Start is pressed, or if the request is cancelled before it is ready (a late permission is released). It is the same camera owner logic as self-view. **Allowing the preview is not consent to record video**: the recording choice is separate. *(Removed in the UI simplification, Phase 2.)*
 - Pressing Start ends any setup device check **before** the session starts its own media.
 - Typing always works: with no speech recognition, no microphone or a refused permission, the setup says so and Type remains.
 - Privacy wording stays accurate: Practice makes no call to any AI service, but browser speech recognition may send speech to the browser's provider (in Chrome, to Google). The setup does not claim Practice is offline.
@@ -760,7 +760,7 @@ The microphone and camera checks are simulated with fake devices in the scripts.
 1. Open setup on a brand-new browser profile: Guided rehearsal is selected and the summary reads correctly. Then, with some saved settings, reload: nothing changes by itself.
 2. Pick Mock interview, change one thing, and see "customised"; change sets and the number of questions and see nothing else move.
 3. *(No longer applies: Test microphone was removed in the UI simplification.)* With your real microphone: **Test microphone** shows a moving meter and sensible advice, the microphone light goes off at once when you press Stop, switch tabs or press Start. Choose a different microphone and test again.
-4. With a real camera: **Preview camera** shows you, and the camera light goes off when you stop the preview, leave setup or press Start. Allowing it must not start recording.
+4. *(No longer applies: the camera preview was removed in the UI simplification.)* With a real camera: **Preview camera** shows you, and the camera light goes off when you stop the preview, leave setup or press Start. Allowing it must not start recording.
 5. Deny the microphone (and, separately, the camera) in the browser prompt: the messages are clear and you can still type and start.
 6. Choose Audio (then Video), start, and check nothing records until Start answer; finish the session, come back to setup and see Recording is Off.
 7. Try setup on your phone (Android Chrome): all three sections, the More options drawer and the Start button are reachable with the keyboard open.
@@ -911,11 +911,12 @@ Agreed with the owner after a read-only audit (9 Dec 2026): fewer controls, one 
 - Large buttons (`button.big`) have horizontal padding (12px 20px), so a button that is not full width never clips its text.
 - On the **last question's review**, **End session** is hidden, because the main button already says **Finish session**. It stays visible while Coach feedback is still loading or needs a choice (Finish session is disabled then, so End session is the only way out), and on every other question.
 
-### Phase 2: no device checks on setup (microphone part built)
+### Phase 2: no device checks on setup (built)
 
 - **Microphone check removed** from setup (Test microphone, meter, advice) and from Settings (the Microphone check card). `src/miccheck.js` is deleted. The **Microphone** choice moves into setup's **More options**; it is still remembered (`micDeviceId`) and used by speech to text and recording. The microphone names are refreshed after the first time the browser allows the microphone (by watching the microphone permission; a browser that cannot report it refreshes the list the next time setup opens). A saved microphone that is no longer listed falls back to the browser default, as before.
 - *Still to check by hand (real Chrome):* the chosen microphone is still selected after a reload (headless Chromium gives devices new IDs on every load, so the script cannot check this), and on a fresh profile the names appear in More options after the first spoken answer, without reopening setup.
-- **Camera preview removed** from setup, together with "Keep my camera on during the interview". Self-view is **off at the start of every session** and is turned on only with the **Self-view** button on the interview screen. The saved `selfView` setting is no longer read.
+- **Camera preview removed** from setup, together with "Keep my camera on during the interview". Self-view is **off at the start of every session** and is turned on only with the **Self-view** button on the interview screen. The saved `selfView` setting is no longer read or written (an older installation that has it still counts as a returning user for the presets). Self-view still switches off when the session ends or setup opens.
+- *Still to check by hand (real Chrome):* with a real camera, the camera light stays off on setup and at the start of a session, comes on only when you press Self-view, and goes off when the session ends.
 
 ### Phase 3: one place for each choice
 

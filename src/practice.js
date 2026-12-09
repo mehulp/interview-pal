@@ -46,7 +46,6 @@ export function initPractice(avatar) {
   const optCount = $('opt-count');
   const optEasyTimer = $('opt-easy-timer');
   const optCoachSpeak = $('opt-coach-speak');
-  const optSelfView = $('opt-selfview');
   const optOnDevice = $('opt-ondevice');
   const optMic = $('opt-mic');
   const optInterviewer = $('opt-interviewer');
@@ -56,7 +55,6 @@ export function initPractice(avatar) {
   const startBtn = $('start-btn');
   const optShowAnswer = $('opt-show-answer');
   const feedbackCoach = $('fbk-coach');
-  const previewCam = createSelfView($('setup-cam')); // the setup camera preview: its own camera owner, stopped before a session starts
 
   // Interview controls
   const answerBox = $('answer');
@@ -132,7 +130,6 @@ export function initPractice(avatar) {
   setRadio('feedback', feedbackFromSettings(settings, Boolean(getApiKey())));
   if (isPreset(settings.preset)) setRadio('preset', settings.preset);
   optCoachSpeak.checked = settings.coachSpeak;
-  optSelfView.checked = settings.selfView;
 
   /* ---------- Interviewer face (clips you installed, or the drawn face) ---------- */
   let interviewers = []; // installed interviewers, read from assets/interviewers/interviewers.json
@@ -242,7 +239,6 @@ export function initPractice(avatar) {
       selfMark: feedback === 'self',
       showAnswer: optShowAnswer.checked,
       coachSpeak: optCoachSpeak.checked,
-      selfView: optSelfView.checked,
       recording: selectedRecording(), // the starting value of the workspace's Recording choice; never saved
     };
   }
@@ -314,7 +310,7 @@ export function initPractice(avatar) {
     startBtn.disabled = !block.ok || starting;
     $('setup-status').textContent = block.reason;
   }
-  [optOrder, optLevel, optDifficulty, optCount, optEasyTimer, optShowAnswer, optCoachSpeak, optSelfView,
+  [optOrder, optLevel, optDifficulty, optCount, optEasyTimer, optShowAnswer, optCoachSpeak,
     ...document.querySelectorAll('input[name="feedback"], input[name="setup-rec"]')].forEach((control) =>
     control.addEventListener('change', refreshSetup));
   optCount.addEventListener('input', refreshSetup);
@@ -324,33 +320,6 @@ export function initPractice(avatar) {
   }));
   $('to-questions').addEventListener('click', (e) => { e.preventDefault(); document.querySelector('.tabs [data-screen="questions"]').click(); });
 
-  /* ---------- Camera preview on the setup screen ---------- */
-  // Explicit, never records, and ended before a session starts, when setup is left, or when the page is hidden.
-  // It has its own camera owner (not the interview's self-view).
-  async function setCameraPreview(on) {
-    $('setup-cam-note').textContent = '';
-    if (on) {
-      $('setup-cam-btn').setAttribute('aria-pressed', 'true');
-      $('setup-cam-btn').textContent = 'Stop preview';
-      const result = await previewCam.start();
-      if (!result.ok && result.message) $('setup-cam-note').textContent = result.message; // a cancelled request has no message
-      if (!result.ok) { $('setup-cam-btn').setAttribute('aria-pressed', 'false'); $('setup-cam-btn').textContent = 'Preview camera'; }
-    } else {
-      previewCam.stop();
-      $('setup-cam-btn').setAttribute('aria-pressed', 'false');
-      $('setup-cam-btn').textContent = 'Preview camera';
-    }
-  }
-  $('setup-cam-btn').addEventListener('click', () => setCameraPreview($('setup-cam-btn').getAttribute('aria-pressed') !== 'true'));
-  // End the setup camera preview now (the camera light goes off; a late permission is released)
-  function stopSetupDevices() {
-    previewCam.stop();
-    $('setup-cam-btn').setAttribute('aria-pressed', 'false');
-    $('setup-cam-btn').textContent = 'Preview camera';
-  }
-  window.addEventListener('pagehide', stopSetupDevices);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stopSetupDevices(); });
-
   // Forget a start that is still loading (the user left the Interview tab): it must not open a session later.
   function cancelStartup() {
     startToken++;
@@ -358,7 +327,6 @@ export function initPractice(avatar) {
   }
 
   function showSetup() {
-    stopSetupDevices();
     setSelfView(false); // the interview's self-view is off whenever you are on the setup screen
     setRadio('setup-rec', 'off'); // Recording is Off every time setup opens: it is never remembered
     setRadio('setup-method', isRecognitionSupported() && loadSettings().answerMethod !== 'type' ? 'speak' : 'type');
@@ -377,7 +345,6 @@ export function initPractice(avatar) {
 
   startBtn.addEventListener('click', async () => {
     if (starting || startBtn.disabled) return; // a second click while the first is still loading does nothing
-    stopSetupDevices(); // a setup camera preview ends before the session starts its own media
     const token = ++startToken;
     starting = true;
     startBtn.disabled = true; // stays off until the first question begins
@@ -398,7 +365,6 @@ export function initPractice(avatar) {
         coachSpeak: options.coachSpeak,
         // (a temporary selection is never saved either: only the library's own sets are remembered)
         ...(linkedStart || selectedSetIds().includes(FOCUS_ID) ? {} : { practiceSets: savedSetIds(selectedSetIds()) }),
-        selfView: options.selfView,
       });
 
       if (options.mode === 'coach' && !getApiKey()) {
@@ -437,7 +403,6 @@ export function initPractice(avatar) {
       $('link-notice').hidden = true; // the link's banner is about setting up: it goes once the interview starts
       window.scrollTo(0, 0); // the setup screen may have been scrolled: begin at the top of the interview
       showAnswerArea();
-      if (options.selfView) setSelfView(true);
       askQuestion('opening');
     } finally {
       if (!outOfDate()) {
@@ -1130,7 +1095,6 @@ export function initPractice(avatar) {
     const url = visit && studyHubPlanUrl(visit.planId);
     if (!url) return;
     if (!window.confirm('Go back to your Study Hub plan without practising?\n\nOK: go back to the plan.\nCancel: stay here.')) return;
-    stopSetupDevices(); // a microphone test or camera preview ends before we leave
     window.location.assign(url);
   });
 
