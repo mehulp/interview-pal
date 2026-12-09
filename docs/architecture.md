@@ -18,7 +18,7 @@ flowchart LR
         App["InterviewPal<br/>HTML + CSS + JS modules"]
         LS[("localStorage<br/>sets, history, settings, API key")]
         WS["Web Speech API<br/>speak and listen"]
-        Media["Camera and microphone<br/>self-view, level meter"]
+        Media["Camera and microphone<br/>self-view, recording"]
         App <--> LS
         App <--> WS
         App <--> Media
@@ -40,7 +40,7 @@ The key design decision is where the trust boundary sits. Your notes, answers an
 | UI | One `index.html`, one `styles.css`, no framework | The UI is small. A framework would add weight for little benefit |
 | Graphics | Inline SVG (drawn face), `<img>` photo frames, `<video>` clips | Three interchangeable ways to show the interviewer |
 | Speech | Web Speech API (`speechSynthesis`, `SpeechRecognition`) | Free, built into Chrome, and typing stays as a fallback |
-| Media | `getUserMedia`, Web Audio `AnalyserNode` | Camera self-view and the microphone level meter |
+| Media | `getUserMedia`, `MediaRecorder` | Camera self-view and recording answers |
 | Storage | `localStorage` | Simple key-value storage, enough for text data |
 | AI | Anthropic Messages API, called with `fetch` from the browser | No server of our own to run or secure |
 | Documents | `mammoth` (.docx), `pdf.js` (.pdf), loaded from a CDN on demand | Mature libraries that cost nothing unless used |
@@ -82,7 +82,6 @@ flowchart TB
         A3["claude.js"]
         A4["avatar.js"]
         A5["selfview.js"]
-        A6["miccheck.js"]
     end
     P -->|calls| D
     P -->|calls| A
@@ -106,7 +105,6 @@ This is a "pure core, thin shell" design. The rules that matter (parsing, no rep
 | The interview screen (UX Step 3) | `index.html` holds one live-interview block and a separate full-width summary section. The live block is two columns on wide screens: the interviewer (portrait, self-view or recording preview in its corner, the spoken line, the Self-view button) and the answer workspace (progress, the question as an `h2`, the reference and response panels, the response buttons, the recorder, a slot for the recording review, and End session apart at the bottom). Under 960 px it is one column and the reference and response become tabs. `practice.js` decides what the reference and response panels show (it counts the reference as viewed only when it is on screen) and ends a session by hiding the live block and showing the summary (focus goes to its heading). `recpanel.js` owns the one recording-review element and moves it: into the workspace slot during a session, otherwise into a tray at the foot of the page with a one-line indicator in the header |
 | `library.js` and `review.js` (UX Step 6) | `library.js` is pure: search and topic/complexity filtering (the original order is kept), draft validation (non-empty; a duplicate only counts inside the destination set, using `sets.js` normalisation), "is this draft dirty", and every change as a function that works on a **copy** of the sets and returns a new list (edit, add, delete with the removed question and its position, restore, move with conflict detection, clear), plus the import preview (each proposed question marked new, existing, repeated or empty) and a commit that **re-checks duplicates against the current data**. `review.js` is the Questions screen: a set selector, a searchable list and one selected question's detail (two panes, never three; one at a time on a phone), selection by stable question ID, explicit Edit/Save/Cancel, a `<dialog>` that guards unsaved edits (Save / Discard / Stay; a failed Save never navigates), delete with a no-timer Undo, and the notes import. Its saving rule: **copy, save, then replace the live data** (`commit()`): the live sets change only if `saveSets` succeeded, so a failure never leaves the library half-changed and "Saved" is never shown early. The notes import captures its destination when Find questions is pressed and keeps it however the open set changes; at Confirm it checks the destination still exists and re-checks duplicates, and a repeated click is ignored. Backup export/import and the demo use the same copy-and-commit step. Backup file format and `parseImport` / `mergeImport` are unchanged |
 | `setup.js` (UX Step 5) | Pure. The rules behind the single setup screen: the two presets (Guided rehearsal, Mock interview) as data, the mapping between the three Feedback choices and the existing `mode` / `practiceSelfMark` settings (there is no separate AI mode), new-installation detection (`isNewInstall` looks at the settings exactly as saved), whether the choices differ from the chosen preset ("customised"), the wording of the interview-pressure rules, the question-count notes (after the complexity filter and de-duplication, and an oversized request), when Start is genuinely blocked, and the start summary lines. `practice.js` reads and writes the controls; this file decides what they mean |
-| `miccheck.js` (reshaped in Step 5) | `adviseOnLevels` (pure, tested) plus one shared `createMicChecker`, used by both the Settings tab and the setup screen. It numbers each request, so a microphone permission answered after Cancel, after leaving the tab or after Start is released at once, and `cancel()` ends everything silently. It measures loudness only: no recording, no transcription |
 | `delivery.js` (v1.1) | Pure. From an answer's text, its duration, whether it was spoken or typed, and the timer, works out filler words, words per minute (spoken only) and length against the timer. The numbers are stored in the history snapshot. No audio is kept |
 | `progress.js` and a progress view (v1.1) | `progress.js` is pure: it turns stored history into the score trend, sessions per day, a weak-topics heat map and the daily streak. A page module draws them as plain SVG or CSS on the History tab |
 | `demoset.js` (v1.1) | The "Try the demo" questions, held as data in the code and loaded through the same import path as a file, so the duplicate rules apply (within the demo set) and no network call is made |

@@ -124,16 +124,6 @@
           <label class="seg-opt"><input type="radio" name="setup-method" id="setup-method-type" value="type"> Type</label>
         </fieldset>
         <p class="hint" id="setup-speech-note"></p>
-        <div class="form-grid">
-          <label class="field" id="mic-row">Microphone <select id="opt-mic"></select></label>
-        </div>
-        <div class="buttons device-row">
-          <button type="button" class="small" id="setup-mic-btn">Test microphone</button>
-          <div class="meter" aria-hidden="true"><div class="meter-fill" id="setup-mic-meter"></div></div>
-        </div>
-        <p class="status" id="setup-mic-status" aria-live="polite"></p>
-        <ul id="setup-mic-advice"></ul>
-        <p class="hint">Tip: a headset microphone close to your mouth works much better than the laptop's built-in one. The test only measures loudness: nothing is recorded, transcribed or sent.</p>
         <div class="buttons device-row">
           <button type="button" class="small" id="setup-cam-btn" aria-pressed="false">Preview camera</button>
         </div>
@@ -164,6 +154,7 @@
           </label>
           <label class="field">Interviewer accent <select id="voice-lang"></select></label>
           <label class="field">My accent <select id="recognition-lang"></select></label>
+          <label class="field" id="mic-row">Microphone <select id="opt-mic"></select></label>
           <label class="field" id="interviewer-row" hidden>Interviewer face <select id="opt-interviewer"></select></label>
         </div>
         <p class="hint" id="pressure-note"></p>
@@ -179,6 +170,7 @@
         </label>
         <p class="status" id="ondevice-status" aria-live="polite"></p>
         <p class="hint">Speech recognition is done by your browser. In Chrome it normally sends your speech to Google, so Practice is not guaranteed to work offline. Typing never sends anything.</p>
+        <p class="hint">Tip: a headset microphone close to your mouth works much better than the laptop's built-in one. The microphone names appear once the browser has been allowed to use one.</p>
         <p class="hint">Tip: place this window so the interviewer's eyes sit just below your webcam, and look at them while you answer.</p>
       </details>
 
@@ -593,19 +585,6 @@
         <div class="theme-grid" id="theme-grid"></div>
         <p class="status" id="theme-status" aria-live="polite"></p>
       </fieldset>
-    </section>
-
-    <section class="card" aria-label="Microphone check">
-      <h2>Microphone check</h2>
-      <p class="hint">
-        Speech recognition works best with a clear, steady voice level. Press the button and speak normally for a few seconds.
-        It shows which microphone is in use and how loud you are. Nothing is recorded.
-        It tests the microphone chosen on the Interview screen.
-      </p>
-      <button type="button" class="big" id="mic-check-btn">Start microphone check</button>
-      <div class="meter" aria-hidden="true"><div class="meter-fill" id="mic-meter"></div></div>
-      <p class="status" id="mic-check-status" aria-live="polite"></p>
-      <ul id="mic-check-advice"></ul>
     </section>
 
     <section class="card" aria-label="Coach mode settings">

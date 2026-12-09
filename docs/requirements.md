@@ -87,8 +87,8 @@ Until an API key is saved in Settings, Coach mode is disabled in the mode picker
     - The microphone stays open when the browser stops listening by itself (for example after a pause), until the user presses Stop or Next, or the time runs out. It gives up with a message only after a long silence or repeated failures.
     - When the user presses Next, or time runs out, the app waits a moment (up to about 1.5 seconds) for the last words to arrive before it takes the answer.
     - **On-device recognition with vocabulary hints (optional, experimental, off by default; Chrome only).** The user can switch on the browser's on-device recogniser, which can be given a list of expected words. The app builds the list from the current question, its topic and its reference answer: acronyms, technical terms and longer words, with the common words removed. If the browser, or the chosen accent, does not support it, the app says so and uses the standard recogniser. Nothing is sent anywhere by the app. The on-device language pack is downloaded by the browser once.
-    - **Microphone choice.** A "Microphone" picker on the setup screen lists the computer's microphones (for example a laptop microphone and a Bluetooth headset). The chosen one is used for voice answers and for the microphone check. The default is the browser's default microphone, whose name is shown. If a browser does not support choosing a microphone, the default one is used, and the page says how to change the default in the system sound settings.
-    - **Microphone check (Settings).** A level meter that shows the microphone's name and how loud the user is, with advice (too quiet, too loud, or a headset that is in a low-quality call mode). It records and stores nothing.
+    - **Microphone choice.** A "Microphone" picker on the setup screen (in More options since the UI simplification) lists the computer's microphones (for example a laptop microphone and a Bluetooth headset). The chosen one is used for voice answers and recordings. The default is the browser's default microphone, whose name is shown. If a browser does not support choosing a microphone, the default one is used, and the page says how to change the default in the system sound settings.
+    - **Microphone check (Settings).** A level meter that shows the microphone's name and how loud the user is, with advice (too quiet, too loud, or a headset that is in a low-quality call mode). It records and stores nothing. *(Removed in the UI simplification, Phase 2.)*
 6. **Animated avatar.** A simple SVG interviewer with idle, talking and listening states. The mouth animates while speech plays. This drawn face is always available and is the fallback when no photos or clips are installed.
 7. **Realistic interviewer (photos or video clips).** The interviewers are photos or short video clips of a realistic person: AI-generated images and clips, or material the owner has the right to use. The three interviewers that ship with the app are AI-generated and are committed to the repo (from v1.1; see "v1.1: make it publishable"). Someone running their own copy can add or replace interviewers. The app uses the files locally. No paid service, and nothing is uploaded.
     - Each interviewer is a folder `assets/interviewers/<name>/` with `listening.mp4` (played while the user answers and when idle) and `talking.mp4` (played while the interviewer speaks). A small list file, `assets/interviewers/interviewers.json`, names the interviewers.
@@ -198,7 +198,7 @@ An answer is optional in Practice mode, because the interviewer only needs the q
 | `src/selfview.js` | Optional mirrored camera picture (stays on screen only) |
 | `src/speech.js` | Text-to-speech (with a voice that matches the interviewer) and speech recognition wrappers (keeps listening, joins text, chosen microphone, optional on-device mode) |
 | `src/vocabulary.js` | Picks the key words from a question and its reference answer, to help the recogniser |
-| `src/miccheck.js` | Microphone level meter and advice (nothing is recorded) |
+| `src/miccheck.js` | Microphone level meter and advice (nothing is recorded). *Deleted in the UI simplification, Phase 2.* |
 | `src/phrases.js` | Interviewer phrases and tone per difficulty (easy, medium, hard) |
 | `src/claude.js` | API client, prompts (evaluate answer), JSON parsing and checking (Coach mode only) |
 | `src/parser.js` | File reading (md, txt, docx, pdf) and rule-based Q&A extraction |
@@ -721,7 +721,7 @@ A **More options** disclosure holds: **Interview pressure** (see below) and the 
 
 ### Device checks
 
-- **Test microphone** reuses the existing microphone check (`miccheck.js`, also used on the Settings tab) through one shared controller. It opens the chosen microphone and draws a level meter. It never records, saves, transcribes or sends anything. It stops by itself after 15 seconds, when pressed again, when the microphone choice changes, when the tab is left, when Start is pressed, or when the page is hidden. A permission that is answered late is released at once.
+- **Test microphone** reuses the existing microphone check (`miccheck.js`, also used on the Settings tab) through one shared controller. It opens the chosen microphone and draws a level meter. It never records, saves, transcribes or sends anything. It stops by itself after 15 seconds, when pressed again, when the microphone choice changes, when the tab is left, when Start is pressed, or when the page is hidden. A permission that is answered late is released at once. *(Removed in the UI simplification, Phase 2.)*
 - **Preview camera** is requested only when pressed, shows a small mirrored picture on the setup screen, and stops when turned off, when the tab is left, when Start is pressed, or if the request is cancelled before it is ready (a late permission is released). It is the same camera owner logic as self-view. **Allowing the preview is not consent to record video**: the recording choice is separate.
 - Pressing Start ends any setup device check **before** the session starts its own media.
 - Typing always works: with no speech recognition, no microphone or a refused permission, the setup says so and Type remains.
@@ -759,7 +759,7 @@ The microphone and camera checks are simulated with fake devices in the scripts.
 
 1. Open setup on a brand-new browser profile: Guided rehearsal is selected and the summary reads correctly. Then, with some saved settings, reload: nothing changes by itself.
 2. Pick Mock interview, change one thing, and see "customised"; change sets and the number of questions and see nothing else move.
-3. With your real microphone: **Test microphone** shows a moving meter and sensible advice, the microphone light goes off at once when you press Stop, switch tabs or press Start. Choose a different microphone and test again.
+3. *(No longer applies: Test microphone was removed in the UI simplification.)* With your real microphone: **Test microphone** shows a moving meter and sensible advice, the microphone light goes off at once when you press Stop, switch tabs or press Start. Choose a different microphone and test again.
 4. With a real camera: **Preview camera** shows you, and the camera light goes off when you stop the preview, leave setup or press Start. Allowing it must not start recording.
 5. Deny the microphone (and, separately, the camera) in the browser prompt: the messages are clear and you can still type and start.
 6. Choose Audio (then Video), start, and check nothing records until Start answer; finish the session, come back to setup and see Recording is Off.
@@ -870,7 +870,7 @@ Agreed with the owner after a review of both apps as a new learner (28 Nov 2026)
 - The Recordings card no longer mentions a Record button (recording starts with Start answer); it says to choose Audio under Recording, then Save.
 - The Backup card is written for any user: questions live only in this browser, so export now and then; the file holds your notes, so keep it private.
 - An empty set says so once (the count line), not twice.
-- Settings: the microphone check is its own card, before the Coach (AI) card, since it is about speaking, not AI.
+- Settings: the microphone check is its own card, before the Coach (AI) card, since it is about speaking, not AI. *(The card was removed later, in the UI simplification.)*
 - Guided rehearsal: the reference answer appears once the question has been asked (Ready), never while the interviewer is still asking it. The Show/Hide answer button works from Ready.
 
 ### Phase 2: one look across both apps
@@ -906,14 +906,15 @@ Found by the owner while using the published app (7 Dec 2026). One small commit 
 
 Agreed with the owner after a read-only audit (9 Dec 2026): fewer controls, one place for each choice. The interview, recording and Study Hub link flows are unchanged. One small commit per phase, with the owner's review between phases.
 
-### Phase 1: small polish
+### Phase 1: small polish (built)
 
 - Large buttons (`button.big`) have horizontal padding (12px 20px), so a button that is not full width never clips its text.
 - On the **last question's review**, **End session** is hidden, because the main button already says **Finish session**. It stays visible while Coach feedback is still loading or needs a choice (Finish session is disabled then, so End session is the only way out), and on every other question.
 
-### Phase 2: no device checks on setup
+### Phase 2: no device checks on setup (microphone part built)
 
-- **Microphone check removed** from setup (Test microphone, meter, advice) and from Settings (the Microphone check card). `src/miccheck.js` is deleted. The **Microphone** choice moves into setup's **More options**; it is still remembered (`micDeviceId`) and used by speech to text and recording. The microphone names are refreshed after the first time the browser allows the microphone.
+- **Microphone check removed** from setup (Test microphone, meter, advice) and from Settings (the Microphone check card). `src/miccheck.js` is deleted. The **Microphone** choice moves into setup's **More options**; it is still remembered (`micDeviceId`) and used by speech to text and recording. The microphone names are refreshed after the first time the browser allows the microphone (by watching the microphone permission; a browser that cannot report it refreshes the list the next time setup opens). A saved microphone that is no longer listed falls back to the browser default, as before.
+- *Still to check by hand (real Chrome):* the chosen microphone is still selected after a reload (headless Chromium gives devices new IDs on every load, so the script cannot check this), and on a fresh profile the names appear in More options after the first spoken answer, without reopening setup.
 - **Camera preview removed** from setup, together with "Keep my camera on during the interview". Self-view is **off at the start of every session** and is turned on only with the **Self-view** button on the interview screen. The saved `selfView` setting is no longer read.
 
 ### Phase 3: one place for each choice

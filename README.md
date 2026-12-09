@@ -126,8 +126,8 @@ The four tabs at the top are **Interview**, **Questions**, **History** and **Set
 2. **Interview tab: set up a session.** One screen, three short sections and a **More options** drawer. Nothing starts until you press **Start**.
    - **1. Questions.** Tick the **question sets** to draw from. The screen tells you how many questions are available after the filter and after repeats are removed (a question that is in two ticked sets counts once), and warns you if you asked for more than that ("You asked for 10, but only 6 match, so the session will have 6."). Then choose the **number of questions**, the **order** (in sequence or random) and the **question complexity** (all, only easy, or only hard: the tags on your questions). If you have no questions yet, a link takes you to the Questions tab.
    - **2. Practice approach.** Start from a preset if you like: **Guided rehearsal** (reference answer shown, relaxed pace with no time limit, self-review) or **Mock interview** (reference hidden at first, standard time limit, self-review). A preset is applied only when you choose it (and once on a brand-new installation, which starts on Guided rehearsal): it never overwrites your saved choices by itself. You can change anything afterwards; the screen then says the preset is **customised**. **Feedback** is separate: **No feedback**, **Self-review** (compare with your reference and mark yourself) or **AI Coach** (needs an API key; it is the same Coach as before, and only your text is ever sent, never a recording). A checkbox shows or hides the reference answer while you answer.
-   - **3. Response and devices.** Choose **Speak** or **Type**, pick your **microphone** and press **Test microphone** to see a level meter (it measures loudness only: nothing is recorded, transcribed or sent, and it stops by itself). **Preview camera** shows your picture on this screen only, and stops when you leave setup or press Start; allowing a preview is not recording. **Recording: Off / Audio / Video** is the starting choice for this session only: it is **not remembered**, and it is Off every time you open setup. Nothing is recorded until you press Start answer in the interview.
-   - **More options** holds **Interview pressure** (Relaxed, Standard or Challenging: the old Easy, Medium and Hard, with the same rules), the interviewer's and your own accent, the interviewer face, speaking the Coach feedback aloud, and the experimental on-device recogniser. The screen always says what the chosen pressure means: the time limit, and whether you can repeat or skip.
+   - **3. Response and devices.** Choose **Speak** or **Type**. **Preview camera** shows your picture on this screen only, and stops when you leave setup or press Start; allowing a preview is not recording. **Recording: Off / Audio / Video** is the starting choice for this session only: it is **not remembered**, and it is Off every time you open setup. Nothing is recorded until you press Start answer in the interview.
+   - **More options** holds **Interview pressure** (Relaxed, Standard or Challenging: the old Easy, Medium and Hard, with the same rules), the interviewer's and your own accent, your **microphone**, the interviewer face, speaking the Coach feedback aloud, and the experimental on-device recogniser. The screen always says what the chosen pressure means: the time limit, and whether you can repeat or skip.
    - Above **Start practice** (or **Start coaching**) a summary says what you are about to do, for example "10 questions · Introduction & HR · Guided rehearsal · Speak · Recording off", with the time limit and feedback on a second line. Start is off only when practice is not possible (no sets ticked, or no questions match), and the screen says what to change.
 3. **During the interview.**
    - **The screen.** On a laptop or desktop the interviewer is on the left, large, and the **answer workspace** is on the right: progress and the countdown, the question as a heading, your reference answer (if it is on) and your response, the buttons, the recorder, and **End session** kept apart at the bottom. On a phone everything stacks in one column. The self-view button is under the interviewer's picture.
@@ -225,8 +225,7 @@ The three interviewers that come with the app are AI-generated and are committed
 
 Speech recognition is the part that depends most on your setup. For the best results:
 
-- **Use a microphone close to your mouth.** A headset beats the laptop's built-in microphone by a wide margin. Pick it in the **Microphone** list on the Interview tab.
-- **Run the microphone check** in Settings. It shows which microphone is in use and how loud you are, with plain advice. Nothing is recorded.
+- **Use a microphone close to your mouth.** A headset beats the laptop's built-in microphone by a wide margin. Pick it in the **Microphone** list under **More options** on the Interview tab. The names appear once the browser has been allowed to use a microphone (the first time you speak or record an answer).
 - **Bluetooth headsets** switch to a low-quality "Hands-Free" call mode when their microphone is used. If recognition is poor, compare it with a wired headset.
 - **Try the other accents.** English (India), (US) and (UK) can behave quite differently for the same voice.
 - **Speak at your normal pace.** The microphone stays open through pauses and waits for your last words when you press Next.
@@ -306,7 +305,7 @@ Everything is stored in this browser, at this address only:
 ## Troubleshooting
 
 - **The microphone does not work.** Use `http://localhost:8010` (not an IP address or a file), allow the microphone in the address bar, and pick the right one in the Microphone list. Voice input needs an internet connection in Chrome.
-- **Words are missed or wrong.** Run the microphone check, use a headset close to your mouth, try another accent, and avoid Bluetooth call mode.
+- **Words are missed or wrong.** Check the **Microphone** choice in More options, use a headset close to your mouth, try another accent, and avoid Bluetooth call mode.
 - **The interviewer has the wrong voice.** The Interview tab shows which voice was chosen. The match is guessed from the voice's name. Set a name hint in `assets/interviewers/interviewers.json`, as described in its README, or install more voices in your system.
 - **Start is greyed out.** No saved question matches your choices. Check the sets you ticked, the question level, and that you have questions on the Questions tab.
 - **Coach is greyed out.** Save an API key in Settings.
@@ -350,7 +349,7 @@ src/
   progressview.js      draws the progress view
   delivery.js          filler words, pace and timer use for answers
   demoset.js           the demo questions
-  settings.js          Settings tab: colour theme, API key, model, microphone check
+  settings.js          Settings tab: colour theme, API key, model
   themes.js            which colour themes exist (the colours are in styles.css)
   appearance.js        puts a theme on the page
   theme-boot.js        applies the saved theme before the page is drawn (a plain script)
@@ -369,7 +368,6 @@ src/
   claude.js            Anthropic API client and the marking prompt (Coach only)
   speech.js            voices and speech recognition
   vocabulary.js        key words that help the recogniser
-  miccheck.js          microphone level meter
   selfview.js          the optional camera picture
   avatar.js            the interviewer's face (drawn, photos or clips)
   interviewers.js      reads the installed interviewers

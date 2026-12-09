@@ -308,8 +308,6 @@ const tab = (p, n) => p.click(`.tabs button[data-screen="${n}"]`);
   p.once('dialog', async (d) => { asked = d.message(); await d.dismiss(); });
   await p.click('#back-to-plan-setup');
   check('it asks first, and Cancel keeps us on setup with the pack still ticked', asked.includes('without practising') && (await vis(p, '#setup')) && (await ticked(p)).join() === 'System Design — Week 1' && p.url().startsWith(BASE.split('?')[0]));
-  // a running microphone test ends when we leave
-  await p.click('#setup-mic-btn'); await p.waitForFunction(() => document.getElementById('setup-mic-status').textContent.includes('Listening'));
   p.once('dialog', (d) => d.accept());
   await p.click('#back-to-plan-setup');
   await p.waitForURL(`${STUDY_HUB}/plans/${PLAN}`);

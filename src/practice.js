@@ -18,7 +18,6 @@ import {
 import { loadInterviewers, pickInterviewer } from './interviewers.js';
 import { createSelfView } from './selfview.js';
 import { loadSets, loadQuestions, loadSettings, saveSettings, getApiKey, saveSession, readSavedSettings } from './storage.js';
-import { createMicChecker } from './miccheck.js';
 import { parseLink, studyHubPlanUrl, studyHubReturnUrl, practiceReport, packStatus } from './packs.js';
 import { getFocus, onFocusChange } from './focus.js';
 import { ensurePack } from './review.js';
@@ -325,29 +324,9 @@ export function initPractice(avatar) {
   }));
   $('to-questions').addEventListener('click', (e) => { e.preventDefault(); document.querySelector('.tabs [data-screen="questions"]').click(); });
 
-  /* ---------- Device checks on the setup screen ---------- */
-  // Both are explicit, never record or transcribe, and are ended before a session starts, when setup is left, or when
-  // the page is hidden. The microphone test reuses the checker from Settings; the camera preview has its own camera owner.
-  const meterWidth = (db) => `${Math.max(0, Math.min(100, ((db + 60) / 60) * 100))}%`;
-  const setupMic = createMicChecker({
-    onState: (state) => {
-      $('setup-mic-btn').textContent = state === 'idle' ? 'Test microphone' : state === 'opening' ? 'Cancel' : 'Stop test';
-      if (state === 'idle') $('setup-mic-meter').style.width = '0';
-      if (state === 'opening') $('setup-mic-status').textContent = 'Waiting for the microphone. Allow it in the browser prompt.';
-      if (state === 'checking') $('setup-mic-status').textContent = 'Listening for 15 seconds… speak normally. Nothing is recorded.';
-    },
-    onLevel: (db) => { $('setup-mic-meter').style.width = meterWidth(db); },
-    onDone: ({ device, advice }) => {
-      $('setup-mic-status').textContent = `Microphone: ${device || 'unknown'}.`;
-      $('setup-mic-advice').replaceChildren(...advice.map((text) => { const li = document.createElement('li'); li.textContent = text; return li; }));
-    },
-    onError: () => { $('setup-mic-status').textContent = 'The microphone could not be opened. Allow it in the browser address bar and check that one is connected. You can still type your responses.'; },
-  });
-  $('setup-mic-btn').addEventListener('click', () => {
-    if (setupMic.isBusy()) { setupMic.stop(); if ($('setup-mic-status').textContent.startsWith('Waiting')) $('setup-mic-status').textContent = 'Cancelled.'; return; }
-    $('setup-mic-advice').replaceChildren();
-    setupMic.start({ deviceId: optMic.value });
-  });
+  /* ---------- Camera preview on the setup screen ---------- */
+  // Explicit, never records, and ended before a session starts, when setup is left, or when the page is hidden.
+  // It has its own camera owner (not the interview's self-view).
   async function setCameraPreview(on) {
     $('setup-cam-note').textContent = '';
     if (on) {
@@ -363,9 +342,8 @@ export function initPractice(avatar) {
     }
   }
   $('setup-cam-btn').addEventListener('click', () => setCameraPreview($('setup-cam-btn').getAttribute('aria-pressed') !== 'true'));
-  // End every setup device check now (microphone light and camera light go off; a late permission is released)
+  // End the setup camera preview now (the camera light goes off; a late permission is released)
   function stopSetupDevices() {
-    setupMic.cancel();
     previewCam.stop();
     $('setup-cam-btn').setAttribute('aria-pressed', 'false');
     $('setup-cam-btn').textContent = 'Preview camera';
@@ -399,7 +377,7 @@ export function initPractice(avatar) {
 
   startBtn.addEventListener('click', async () => {
     if (starting || startBtn.disabled) return; // a second click while the first is still loading does nothing
-    stopSetupDevices(); // any setup microphone test or camera preview ends before the session starts its own media
+    stopSetupDevices(); // a setup camera preview ends before the session starts its own media
     const token = ++startToken;
     starting = true;
     startBtn.disabled = true; // stays off until the first question begins
@@ -1296,8 +1274,13 @@ export function initPractice(avatar) {
     const saved = loadSettings().micDeviceId;
     optMic.value = real.some((d) => d.deviceId === saved) ? saved : '';
   }
-  optMic.addEventListener('change', () => { saveSettings({ micDeviceId: optMic.value }); setupMic.cancel(); }); // a test of the old microphone is no longer the right test
+  optMic.addEventListener('change', () => saveSettings({ micDeviceId: optMic.value }));
   navigator.mediaDevices?.addEventListener?.('devicechange', refreshMicList); // a headset was connected or removed
+  // The names only appear once the browser has been allowed to use a microphone (by speaking or recording an answer),
+  // which does not count as a device change: refresh the list when that permission changes.
+  navigator.permissions?.query({ name: 'microphone' })
+    .then((status) => status.addEventListener('change', refreshMicList))
+    .catch(() => {}); // a browser that cannot be asked about this permission: the list refreshes on the next setup
 
   /* ---------- On-device recognition (optional, experimental) ---------- */
   async function checkOnDevice() {

@@ -1,5 +1,5 @@
 // The setup screen (UX redesign Step 5): three sections and More options, presets that are only applied when chosen,
-// feedback mapped to Practice/Coach, counts and notes, the start summary, the microphone test and camera preview
+// feedback mapped to Practice/Coach, counts and notes, the start summary, the Microphone choice, the camera preview
 // (cleanup, late permissions), recording resetting to Off, and the right configuration reaching the interview.
 // Devices are SIMULATED (fake microphone and camera, stand-in speech recogniser): see README.md.
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -49,7 +49,8 @@ const SETS = [
   check('Guided defaults: reference shown, Relaxed, Self-review, recording Off', (await p.locator('#opt-show-answer').isChecked()) && (await value(p, '#opt-difficulty')) === 'easy' && (await p.locator('#fbk-self').isChecked()) && (await p.locator('#setup-rec-off').isChecked()));
   check('the summary names the questions, preset, method and recording, and a second line has the time limit and feedback', (await text(p, '#start-summary-1')).includes('Guided rehearsal') && (await text(p, '#start-summary-1')).includes('Recording off') && (await text(p, '#start-summary-2')).includes('Time limit: none') && (await text(p, '#start-summary-2')).includes('Feedback: Self-review'), await text(p, '#start-summary-1'));
   check('More options is closed; pressure, accents and experimental recogniser are inside it', !(await p.evaluate(() => document.getElementById('more-options').open)) && !(await vis(p, '#opt-difficulty')) && !(await vis(p, '#opt-ondevice')) && !(await vis(p, '#voice-lang')));
-  check('essentials stay visible: sets, count, order, complexity, presets, feedback, Speak/Type, microphone, recording', (await Promise.all(['#set-choices', '#opt-count', '#opt-order', '#opt-level', '#preset-guided', '#fbk-self', '#setup-method-type', '#opt-mic', '#setup-mic-btn', '#setup-cam-btn', '#setup-rec-off'].map((s) => vis(p, s)))).every(Boolean));
+  check('essentials stay visible: sets, count, order, complexity, presets, feedback, Speak/Type, recording', (await Promise.all(['#set-choices', '#opt-count', '#opt-order', '#opt-level', '#preset-guided', '#fbk-self', '#setup-method-type', '#setup-cam-btn', '#setup-rec-off'].map((s) => vis(p, s)))).every(Boolean));
+  check('the Microphone choice is inside More options', await p.evaluate(() => !!document.querySelector('#more-options #opt-mic')) && !(await vis(p, '#opt-mic')));
   check('"Question level" is now "Question complexity", with the same values', (await text(p, '#setup')).includes('Question complexity') && !(await text(p, '#setup')).includes('Question level') && (await p.locator('#opt-level option').evaluateAll((o) => o.map((x) => x.value).join())) === 'all,easy,hard');
   await shot(p, 'setup-new-user-desktop', { fullPage: true });
   await p.focus('#more-options > summary'); await p.keyboard.press('Enter');
@@ -192,55 +193,33 @@ const SETS = [
   await p.context().close();
 }
 
-/* ===== 8. Microphone test: no recording, no transcription, cleanup, late permission ===== */
+/* ===== 8. No microphone test: the Microphone choice is in More options and remembered; setup asks for nothing ===== */
 {
-  const p = await newPage(b, { init: [SPY, SPEECH, () => { window.__gumRelease = null; window.__gumHold = false; window.__gum = (c, real) => (window.__gumHold ? new Promise((resolve) => { window.__gumRelease = async () => resolve(await real(c)); }) : real(c)); }] });
-  await p.click('#setup-mic-btn');
-  await p.waitForFunction(() => document.getElementById('setup-mic-status').textContent.includes('Listening'));
-  check('Test microphone opens the microphone and shows it is listening', (await live(p)) === 1 && (await text(p, '#setup-mic-btn')) === 'Stop test');
-  check('the test records nothing and transcribes nothing', (await p.evaluate(() => window.__recorders)) === 0 && (await p.evaluate(() => window.__listens)) === 0);
-  await p.waitForTimeout(700);
-  await p.click('#setup-mic-btn');
-  check('Stop test ends it, shows advice, and the microphone is released', (await live(p)) === 0 && (await p.locator('#setup-mic-advice li').count()) >= 1 && (await text(p, '#setup-mic-status')).startsWith('Microphone:'));
-  // leaving setup ends a running test
-  await p.click('#setup-mic-btn'); await p.waitForFunction(() => document.getElementById('setup-mic-status').textContent.includes('Listening'));
-  await tab(p, 'history');
-  check('switching tab ends the test and releases the microphone', (await live(p)) === 0);
+  const p = await newPage(b, { init: [SPY, SPEECH] });
+  check('there is no microphone test on setup or Settings', (await p.locator('#setup-mic-btn, #mic-check-btn, .meter').count()) === 0);
+  await p.evaluate(() => { document.getElementById('more-options').open = true; });
+  check('the Microphone choice is shown in More options, starting on the browser default', (await vis(p, '#opt-mic')) && (await value(p, '#opt-mic')) === '');
+  const other = await p.evaluate(() => [...document.querySelectorAll('#opt-mic option')].map((o) => o.value).find((v) => v));
+  if (other) {
+    await p.selectOption('#opt-mic', other);
+    check('choosing a microphone is remembered', (await settings(p)).micDeviceId === other);
+    // (Headless Chromium gives the devices new IDs on every load, so the saved one cannot be found again here; real
+    // Chrome keeps them per site. What is checked: a saved microphone that is not in the list falls back to the default.)
+    await p.reload(); await p.evaluate(() => { document.getElementById('more-options').open = true; });
+    await p.waitForFunction(() => document.querySelectorAll('#opt-mic option').length > 1);
+    const ids = await p.evaluate(() => [...document.querySelectorAll('#opt-mic option')].map((o) => o.value));
+    check('a saved microphone that is no longer listed falls back to the browser default', ids.includes(other) ? (await value(p, '#opt-mic')) === other : (await value(p, '#opt-mic')) === '');
+  }
+  await tab(p, 'settings');
+  check('the Settings tab has no Microphone check card', !(await text(p, '#screen-settings')).includes('Microphone check'));
   await tab(p, 'practice');
-  check('the button is back to Test microphone', (await text(p, '#setup-mic-btn')) === 'Test microphone');
-  // changing the microphone ends the test
-  await p.click('#setup-mic-btn'); await p.waitForFunction(() => document.getElementById('setup-mic-status').textContent.includes('Listening'));
-  await p.evaluate(() => document.getElementById('opt-mic').dispatchEvent(new Event('change', { bubbles: true })));
-  check('choosing another microphone ends the old test', (await live(p)) === 0);
-  // a late permission after Cancel
-  await p.evaluate(() => { window.__gumHold = true; });
-  await p.click('#setup-mic-btn');
-  check('while the browser asks, the button says Cancel', (await text(p, '#setup-mic-btn')) === 'Cancel' && (await text(p, '#setup-mic-status')).includes('Waiting'));
-  await p.click('#setup-mic-btn');
-  await p.evaluate(() => window.__gumRelease()); // the person clicks Allow, too late
-  await p.waitForTimeout(600);
-  check('a permission answered after Cancel is released at once; no test starts', (await live(p)) === 0 && (await text(p, '#setup-mic-btn')) === 'Test microphone' && (await text(p, '#setup-mic-status')) === 'Cancelled.');
-  // leaving during the prompt
-  await p.click('#setup-mic-btn'); await tab(p, 'history'); await p.evaluate(() => window.__gumRelease()); await p.waitForTimeout(600);
-  check('leaving the tab while the prompt is open also releases a late permission', (await live(p)) === 0);
-  await p.evaluate(() => { window.__gumHold = false; });
-  await tab(p, 'practice');
-  // Start ends a running test before the session starts
-  await tab(p, 'questions'); await p.click('#demo-btn'); await tab(p, 'practice');
-  await p.click('#setup-mic-btn'); await p.waitForFunction(() => document.getElementById('setup-mic-status').textContent.includes('Listening'));
-  await p.fill('#opt-count', '1'); await p.click('#start-btn');
-  check('pressing Start ends the microphone test at once', (await live(p)) === 0);
-  await ready(p);
-  check('the interview started without any microphone being held', (await live(p)) === 0);
+  check('setup never opens the microphone', (await stats(p)).gum === 0 && (await live(p)) === 0);
   check('no page errors', p.errors.length === 0, p.errors.join());
   await p.context().close();
 }
 {
-  // The microphone is refused: a clear message, and typing still works
+  // The camera and microphone are refused: a clear message, and typing still works
   const p = await newPage(b, { init: [() => { window.__gum = () => { throw Object.assign(new Error('refused'), { name: 'NotAllowedError' }); }; }] });
-  await p.click('#setup-mic-btn');
-  await p.waitForFunction(() => document.getElementById('setup-mic-status').textContent.includes('could not be opened'));
-  check('a refused microphone gets a clear message that says typing still works', (await text(p, '#setup-mic-status')).includes('type your responses') && (await text(p, '#setup-mic-btn')) === 'Test microphone');
   await p.click('#setup-cam-btn');
   await p.waitForFunction(() => document.getElementById('setup-cam-note').textContent.length > 0);
   check('a refused camera says so, and the button returns to Preview camera', (await text(p, '#setup-cam-note')).includes('blocked') && (await text(p, '#setup-cam-btn')) === 'Preview camera' && !(await vis(p, '#setup-cam')));
@@ -333,7 +312,7 @@ const SETS = [
   const order = [];
   await p.focus('#opt-count');
   for (let i = 0; i < 60; i++) { await p.keyboard.press('Tab'); order.push(await p.evaluate(() => document.activeElement.id || document.activeElement.tagName)); if (order.at(-1) === 'start-btn') break; }
-  check('Tab reaches the controls in a sensible order and ends at Start', order.at(-1) === 'start-btn' && order.includes('setup-mic-btn') && order.includes('setup-cam-btn') && order.indexOf('fbk-self') < order.indexOf('setup-mic-btn'), order.join(' '));
+  check('Tab reaches the controls in a sensible order and ends at Start', order.at(-1) === 'start-btn' && order.includes('setup-cam-btn') && order.indexOf('fbk-self') < order.indexOf('setup-cam-btn'), order.join(' '));
   await p.keyboard.press('Enter');
   await ready(p);
   check('Enter on Start starts the interview', await vis(p, '#interview'));
@@ -365,12 +344,10 @@ for (const id of ['sage', 'teal', 'plum', 'blue']) {
   await p.reload();
   await tab(p, 'questions'); await p.click('#demo-btn'); await tab(p, 'practice');
   await p.click('#preset-mock'); await p.check('#fbk-none'); // Customised
-  await p.click('#setup-mic-btn'); await p.waitForFunction(() => document.getElementById('setup-mic-status').textContent.includes('Listening')); await p.waitForTimeout(500);
-  await p.click('#setup-mic-btn');
   await p.evaluate(() => { document.getElementById('more-options').open = true; });
   await p.fill('#opt-count', '99'); // an oversized request note
   const a = await p.evaluate(AUDIT);
-  check(`${id}: the setup screen (presets, customised note, device test, More options, notes) is readable (${a.checked} pieces of text)`, a.failures.length === 0, a.failures.slice(0, 3).join(' | '));
+  check(`${id}: the setup screen (presets, customised note, More options, notes) is readable (${a.checked} pieces of text)`, a.failures.length === 0, a.failures.slice(0, 3).join(' | '));
   if (id === 'sage') await shot(p, 'setup-desktop', { fullPage: true });
   await p.context().close();
 }
