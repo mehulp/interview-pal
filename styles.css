@@ -412,6 +412,14 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .rec-note { margin: 8px 0 0; font-size: 0.85rem; }
 .rec-clock { font-size: 1.3rem; font-weight: 700; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
 .rec-panel.recording .rec-clock { color: var(--danger); }
+/* While a recording runs, the panel is a compact status bar: "Recording", the clock and Stop, with the status lines
+   below. The mode, the target length and the note come back when it stops (they cannot be changed meanwhile anyway). */
+.rec-panel.recording:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.rec-panel.recording #rec-mode, .rec-panel.recording .rec-field, .rec-panel.recording .rec-note, .rec-panel.recording h3 .hint { display: none; }
+.rec-panel.recording h3 { margin: 0; }
+.rec-panel.recording .rec-clock { order: 1; margin: 0; }
+.rec-panel.recording .rec-row { order: 2; margin-left: auto; }
+.rec-panel.recording > :not(h3, .rec-clock, .rec-row) { order: 3; flex-basis: 100%; margin: 0; }
 .rec-panel.rec-reached { border-top-color: var(--warning-border); background: var(--warning-subtle); border-radius: 8px; padding: 12px; }
 .rec-panel.rec-reached .rec-clock { color: var(--warning); }
 @media (prefers-reduced-motion: no-preference) {
@@ -636,7 +644,6 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .rec-dock h2:focus { outline: none; }
 .rec-dock h2:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
-.rec-live button { font-weight: 400; color: var(--text); }
 .rec-dock--inline video { max-width: 560px; max-height: 45vh; }
 
 /* Wide screens show both panels at once, so the tab bar is not used; spacing between the two */

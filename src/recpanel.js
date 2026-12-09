@@ -40,7 +40,6 @@ let persistenceAsked = false;
 let savedLoad = 0;
 let cameraSource = null; // () => self-view's live camera track or null (set by the practice screen)
 let trayOpen = false; // outside a session: has the user opened the review from the header indicator?
-let previewHidden = false; // the user hid the recording preview (the recording itself is not affected)
 let answerRec = null; // this answer's recording request: { mode, token, failure } (set by beginForAnswer)
 let continueWithout = null; // set by the practice screen: called when "Continue without recording" is pressed
 const FINALISE_MS = 5000; // the longest Finish answer waits for a recording; the recorder has its own, shorter, bound
@@ -62,7 +61,6 @@ const recorder = createRecorder({
     const text = `Recording ${kind === 'video' ? 'video ' : ''}with: ${deviceLabel}.${notice ? ' ' + notice : ''}`;
     $('rec-device').textContent = text;
     $('rec-status').textContent = '';
-    previewHidden = false;
     showLive(kind);
     if (kind === 'video') showPreview(stream);
     tick();
@@ -116,25 +114,19 @@ function tick() {
 /* ---------- The camera preview and the "recording" line ---------- */
 // While video records, the one live camera picture is the stream being recorded (muted, so no echo, and
 // mirrored by CSS; the recorded file is not mirrored). Self-view's own picture is hidden meanwhile by CSS
-// (.recording-video) but its camera and state are untouched. The "Recording video" line stays whatever
-// the preview is doing.
+// (.recording-video) but its camera and state are untouched. The preview is always shown while video records
+// (there is no button to hide it), with a "Recording video" line under the portrait.
 function showLive(kind) {
   $('rec-live-text').textContent = kind === 'video'
     ? '● Recording video (the file has only your camera and microphone)'
     : '● Recording audio';
-  $('rec-preview-toggle').hidden = kind !== 'video';
   $('rec-live').hidden = false;
-  syncPreviewToggle();
-}
-function syncPreviewToggle() {
-  $('rec-preview-toggle').textContent = previewHidden ? 'Show preview' : 'Hide preview';
-  $('rec-preview-toggle').setAttribute('aria-pressed', String(previewHidden));
 }
 function showPreview(stream) {
   const preview = $('rec-preview');
   preview.srcObject = stream;
   preview.play().catch(() => {});
-  $('rec-preview-box').hidden = previewHidden;
+  $('rec-preview-box').hidden = false;
   document.querySelector('.stage').classList.add('recording-video');
 }
 function hidePreview() {
@@ -143,11 +135,6 @@ function hidePreview() {
   $('rec-live').hidden = true;
   document.querySelector('.stage').classList.remove('recording-video');
 }
-$('rec-preview-toggle').addEventListener('click', () => {
-  previewHidden = !previewHidden;
-  $('rec-preview-box').hidden = previewHidden || !$('rec-preview').srcObject;
-  syncPreviewToggle();
-});
 function startTicking() { stopTicking(); tickTimer = setInterval(tick, 250); }
 function stopTicking() { clearInterval(tickTimer); tickTimer = null; }
 document.addEventListener('visibilitychange', tick); // catch up straight away when you come back to the tab

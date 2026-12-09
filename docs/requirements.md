@@ -564,7 +564,7 @@ Response actions are grouped: the main pair (Answer/Stop and Next) first, then q
 - **No forced scrolling.** When a recording finishes the page does not move and focus does not move; the review panel appears in place and its status line is announced politely.
 - **A compact indicator** appears in the page header whenever a recording is pending and its review is not on screen (on other tabs, on the setup screen, or on the summary): a short line naming the question, with an **Open review** button. Opening it shows the same review panel at the foot of the page and moves focus to it; **Hide review** puts it away. The summary is never displaced by it.
 - **Earlier questions are labelled.** If the pending recording belongs to an earlier question, the review says so in its heading and its text, shows that question's words, and offers Retry only when its question is still the active one.
-- **One live camera picture at a time.** While video is recording, the only live picture is the recording preview, in the portrait's corner; it is the stream being recorded. If self-view is on, its picture is hidden meanwhile but its camera and state are untouched, and it comes back when the recording ends. **Hide preview / Show preview** only hides the picture. A **"● Recording video"** line (and "● Recording audio" for audio) stays visible under the portrait whatever the preview is doing. Permissions and track ownership are as before (the recorder copies self-view's track and never stops it).
+- **One live camera picture at a time.** While video is recording, the only live picture is the recording preview, in the portrait's corner; it is the stream being recorded. If self-view is on, its picture is hidden meanwhile but its camera and state are untouched, and it comes back when the recording ends. **Hide preview / Show preview** only hides the picture *(that button was removed in the UI simplification, Phase 4: the preview is always shown while video records)*. A **"● Recording video"** line (and "● Recording audio" for audio) stays visible under the portrait whatever the preview is doing. Permissions and track ownership are as before (the recorder copies self-view's track and never stops it).
 
 ### Session summary
 
@@ -934,10 +934,11 @@ Agreed with the owner after a read-only audit (9 Dec 2026): fewer controls, one 
 - The browser checks set the reference default by saving `showModelAnswer` (`setShowAnswer` in `tests/browser/lib.mjs`), since there is no control for it.
 - **Export all sets** is removed from the Set actions menu; it stays in the Backup card.
 
-### Phase 4: compact recording
+### Phase 4: compact recording (built)
 
 - While a recording is running, the recorder panel shows only the clock, Stop recording and the status line (the mode choice, the target length and the explanatory note are hidden until it stops).
 - The **Hide/Show preview** button is removed: while video records, the small mirrored preview is always shown.
+- This is CSS only (`.rec-panel.recording`, the class the panel already gets while recording): the recording logic is unchanged. The mode radios were already disabled while recording, so nothing that could be changed is hidden.
 
 ## Acceptance criteria for v1
 
