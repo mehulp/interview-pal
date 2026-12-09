@@ -891,7 +891,7 @@ InterviewPal and Study Hub share one look so moving between them feels like one 
 
 ### Phase 3: learner features
 
-- **Question packs on the Questions tab.** A **Question packs** card lists every curated pack (name, goal, number of questions, about how long) and the demo set. Each has one button: **Add** (installs it as a set, exactly as the Study Hub link does), then **Practise** (opens setup with only that set ticked, like Practise this set). A pack with a newer version shows **Update** (same rules as the link's update: no silent writes, edits kept). The card replaces the old demo card. A new user's setup screen points to it ("Add a ready-made pack, or your own questions").
+- **Question packs on the Questions tab.** A **Question packs** card (below the library since the UI simplification follow-up, so your own sets come first) lists every curated pack (name, goal, number of questions, about how long) and the demo set. Each has one button: **Add** (installs it as a set, exactly as the Study Hub link does), then **Practise** (opens setup with only that set ticked, like Practise this set). A pack with a newer version shows **Update** (same rules as the link's update: no silent writes, edits kept). The card replaces the old demo card. A new user's setup screen points to it ("Add a ready-made pack, or your own questions").
 - **One-click start from a Study Hub link.** When the pack is not in the library yet, the banner's main button is **Add and start practising**: it adds the pack and ticks only that set (for this visit), so Start is one more click. The rest of the setup is unchanged and still the person's choice.
 - **Practise weak questions.** The History tab's Progress card offers **Practise weak questions** when there are any: questions whose **latest** result in History needs another look: self-marked Missed or Partly, a Coach score of 5 or less (the existing `isWeak` rule), skipped, or timed out with no response. A question answered well since then drops off the list. Only questions still in the library count (matched by text). It opens setup with those questions as a temporary set for this visit (never saved, nothing added to the library), up to 10, most recent first. The rule is `weakQuestions` in `src/progress.js` (tested); `src/focus.js` carries the selection to setup.
 
@@ -939,6 +939,10 @@ Agreed with the owner after a read-only audit (9 Dec 2026): fewer controls, one 
 - While a recording is running, the recorder panel shows only the clock, Stop recording and the status line (the mode choice, the target length and the explanatory note are hidden until it stops).
 - The **Hide/Show preview** button is removed: while video records, the small mirrored preview is always shown.
 - This is CSS only (`.rec-panel.recording`, the class the panel already gets while recording): the recording logic is unchanged. The mode radios were already disabled while recording, so nothing that could be changed is hidden.
+
+### Follow-up: your own sets first on the Questions tab
+
+- The Questions tab shows, from the top: the Study Hub link bar (only for a linked visit), the **question library** (your sets, Add and Import), then **Question packs**, then **Backup**. Before, Question packs came first.
 
 ## Acceptance criteria for v1
 
