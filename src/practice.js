@@ -53,7 +53,6 @@ export function initPractice(avatar) {
   recPanel.setCameraSource(() => selfView.getVideoTrack()); // video recording can copy self-view's camera
   const selfViewBtn = $('selfview-btn');
   const startBtn = $('start-btn');
-  const optShowAnswer = $('opt-show-answer');
   const feedbackCoach = $('fbk-coach');
 
   // Interview controls
@@ -126,7 +125,6 @@ export function initPractice(avatar) {
   optDifficulty.value = settings.practiceDifficulty;
   optCount.value = settings.practiceCount;
   optEasyTimer.checked = settings.practiceEasyTimer;
-  optShowAnswer.checked = settings.showModelAnswer;
   setRadio('feedback', feedbackFromSettings(settings, Boolean(getApiKey())));
   if (isPreset(settings.preset)) setRadio('preset', settings.preset);
   optCoachSpeak.checked = settings.coachSpeak;
@@ -219,10 +217,12 @@ export function initPractice(avatar) {
   }
 
   const selectedFeedback = () => radioValue('feedback') || 'none';
+  // Speak or Type is chosen on the interview screen and remembered (answerMethod). Speak where the browser can recognise
+  // speech and nothing else was chosen; otherwise Type. The start summary names it.
+  const savedMethod = () => (isRecognitionSupported() && loadSettings().answerMethod !== 'type' ? 'speak' : 'type');
   const selectedPreset = () => radioValue('preset');
-  const selectedRecording = () => radioValue('setup-rec') || 'off';
   const currentChoices = () => ({
-    difficulty: optDifficulty.value, easyTimer: optEasyTimer.checked, showAnswer: optShowAnswer.checked, feedback: selectedFeedback(),
+    difficulty: optDifficulty.value, easyTimer: optEasyTimer.checked, feedback: selectedFeedback(),
   });
 
   function readOptions() {
@@ -237,9 +237,8 @@ export function initPractice(avatar) {
       count: Math.max(1, parseInt(optCount.value, 10) || 10),
       easyTimer: optEasyTimer.checked,
       selfMark: feedback === 'self',
-      showAnswer: optShowAnswer.checked,
+      showAnswer: loadSettings().showModelAnswer, // set only by the presets; the Show answer button changes it for one session
       coachSpeak: optCoachSpeak.checked,
-      recording: selectedRecording(), // the starting value of the workspace's Recording choice; never saved
     };
   }
 
@@ -250,7 +249,6 @@ export function initPractice(avatar) {
     if (!p) return;
     optDifficulty.value = p.difficulty;
     optEasyTimer.checked = p.easyTimer;
-    optShowAnswer.checked = p.showAnswer;
     setRadio('feedback', p.feedback);
     saveSettings(presetSettings(id)); // merged: only these settings change
     refreshSetup();
@@ -290,34 +288,22 @@ export function initPractice(avatar) {
       ? (status.customised ? `${PRESETS[o.preset].label}, customised: some choices differ from the preset. They stay as you set them.` : `${PRESETS[o.preset].label} selected.`)
       : 'Your own settings (no preset applied). Choose a preset to start from its defaults; you can still change everything.';
 
-    // Respond by: Speak needs speech recognition
-    const canSpeak = isRecognitionSupported();
-    $('setup-method-speak').disabled = !canSpeak;
-    $('setup-speech-note').textContent = canSpeak
-      ? "Speaking uses your browser's speech recognition (in Chrome, your speech is sent to Google). Typing never sends anything."
-      : 'This browser cannot recognise speech, so you will type your response. Everything else works.';
-    if (!canSpeak) setRadio('setup-method', 'type');
-
     const block = startBlock({ everything, setsTicked: setIds.length, matching: matching.length });
     const names = loadSets().filter((set) => setIds.includes(set.id) && usableQuestions(set.questions).length).map((set) => set.name); // an empty ticked set adds nothing, so it is not named
     if (setIds.includes(FOCUS_ID) && getFocus()) names.unshift(getFocus().name);
     const lines = summaryLines({
       count: note.session, setNames: names, preset: o.preset, customised: status.customised,
-      method: radioValue('setup-method') || 'type', recording: o.recording, difficulty: o.difficulty, easyTimer: o.easyTimer, feedback,
+      method: savedMethod(), difficulty: o.difficulty, easyTimer: o.easyTimer, feedback,
     });
     $('start-summary-1').textContent = block.ok ? lines.first : '';
     $('start-summary-2').textContent = block.ok ? lines.second : '';
     startBtn.disabled = !block.ok || starting;
     $('setup-status').textContent = block.reason;
   }
-  [optOrder, optLevel, optDifficulty, optCount, optEasyTimer, optShowAnswer, optCoachSpeak,
-    ...document.querySelectorAll('input[name="feedback"], input[name="setup-rec"]')].forEach((control) =>
+  [optOrder, optLevel, optDifficulty, optCount, optEasyTimer, optCoachSpeak,
+    ...document.querySelectorAll('input[name="feedback"]')].forEach((control) =>
     control.addEventListener('change', refreshSetup));
   optCount.addEventListener('input', refreshSetup);
-  document.querySelectorAll('input[name="setup-method"]').forEach((radio) => radio.addEventListener('change', () => {
-    saveSettings({ answerMethod: radio.value }); // the same setting the interview uses: one source of truth
-    refreshSetup();
-  }));
   $('to-questions').addEventListener('click', (e) => { e.preventDefault(); document.querySelector('.tabs [data-screen="questions"]').click(); });
 
   // Forget a start that is still loading (the user left the Interview tab): it must not open a session later.
@@ -328,8 +314,6 @@ export function initPractice(avatar) {
 
   function showSetup() {
     setSelfView(false); // the interview's self-view is off whenever you are on the setup screen
-    setRadio('setup-rec', 'off'); // Recording is Off every time setup opens: it is never remembered
-    setRadio('setup-method', isRecognitionSupported() && loadSettings().answerMethod !== 'type' ? 'speak' : 'type');
     $('setup').hidden = false;
     $('interview').hidden = true;
     $('finished').hidden = true;
@@ -361,7 +345,6 @@ export function initPractice(avatar) {
         practiceDifficulty: options.difficulty,
         practiceCount: options.count,
         practiceEasyTimer: options.easyTimer,
-        showModelAnswer: options.showAnswer,
         coachSpeak: options.coachSpeak,
         // (a temporary selection is never saved either: only the library's own sets are remembered)
         ...(linkedStart || selectedSetIds().includes(FOCUS_ID) ? {} : { practiceSets: savedSetIds(selectedSetIds()) }),
@@ -396,7 +379,7 @@ export function initPractice(avatar) {
       sessionLink = linkedStart && visit.planId ? { planId: visit.planId, packKey: visit.pack.key } : null;
       if (linkedStart) visit.selectionPending = false; // the link's selection has been used; the next setup is the usual one
       answerVisible = options.showAnswer;
-      recPanel.setMode(options.recording); // the setup choice (Off unless chosen for this session); it starts nothing
+      recPanel.resetMode(); // Recording is Off at the start of every session; it is chosen on the interview screen
       initMethod();
       $('setup').hidden = true;
       $('interview').hidden = false;
@@ -532,7 +515,7 @@ export function initPractice(avatar) {
   }
   function initMethod() {
     $('method-speak').disabled = !isRecognitionSupported();
-    setMethod(loadSettings().answerMethod || 'speak');
+    setMethod(savedMethod());
   }
   document.querySelectorAll('input[name="answer-method"]').forEach((radio) => radio.addEventListener('change', () => {
     if (phase === 'finishing' || phase === 'review') return;

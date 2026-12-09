@@ -343,7 +343,7 @@ const NOTES = { name: 'notes.md', mimeType: 'text/markdown', buffer: Buffer.from
   const { practiceSets: _a, activeSetId: _b, ...restBefore } = before; const { practiceSets: _c, activeSetId: _d, ...restAfter } = after;
   check('no other setup choice changed: preset, pressure, reference, feedback, count, order, method', JSON.stringify(restBefore) === JSON.stringify(restAfter), JSON.stringify(restAfter));
   check('the preset is still Mock and the screen shows the saved choices (nothing was applied)', (await p.locator('#preset-mock').isChecked()) && (await p.inputValue('#opt-difficulty')) === 'hard' && (await p.inputValue('#opt-count')) === '4');
-  check('no microphone or camera was requested and nothing is recording', (await stats(p)).gum === gum0 && (await stats(p)).live === 0 && (await p.locator('#setup-rec-off').isChecked()));
+  check('no microphone or camera was requested and nothing is recording', (await stats(p)).gum === gum0 && (await stats(p)).live === 0 && (await p.locator('#rec-mode-off').isChecked()));
   check('no session started (the Start button is still there, no interview)', (await vis(p, '#start-btn')) && !(await vis(p, '#interview')));
   await p.context().close();
 }

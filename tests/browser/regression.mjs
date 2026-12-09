@@ -1,4 +1,4 @@
-import { launch, newPage, startSession, ready, startAnswer, finish, next, typeAndNext, attempts, stats, vis, text, check, done } from './lib.mjs';
+import { launch, newPage, startSession, ready, startAnswer, finish, next, typeAndNext, attempts, stats, vis, text, check, done, setShowAnswer } from './lib.mjs';
 const b = await launch();
 const history = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('interviewpal.history') || '[]'));
 const waitDock = (p) => p.waitForSelector('#rec-dock:not([hidden])');
@@ -34,7 +34,7 @@ const tab = (p, n) => p.click(`.tabs button[data-screen="${n}"]`);
   await tab(p, 'practice');
   await p.evaluate(() => document.querySelectorAll('#set-choices input').forEach((i) => { i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })); }));
   check('setup counts the shared question once', (await text(p, '#available')).startsWith('20 question(s)'));
-  await p.selectOption('#opt-order', 'serial'); await p.fill('#opt-count', '2'); await p.check('#fbk-self'); await p.check('#opt-show-answer');
+  await p.selectOption('#opt-order', 'serial'); await p.fill('#opt-count', '2'); await p.check('#fbk-self'); await setShowAnswer(p, true);
   await p.click('#start-btn'); await ready(p);
   check('model answer visible from the start, and it is my copy', (await text(p, '#model-answer-text')) === 'MY ANSWER');
   await startAnswer(p); await p.fill('#answer', 'x'); await finish(p);

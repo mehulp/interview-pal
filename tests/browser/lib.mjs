@@ -65,6 +65,16 @@ export async function newPage(browser, { viewport = { width: 1200, height: 1000 
   return p;
 }
 
+// Whether the reference answer is shown at the start of each question. There is no setup control for it (the presets set
+// it), so the checks set the saved value directly; setup reads it when Start is pressed. Other settings are kept.
+export async function setShowAnswer(p, on) {
+  await p.evaluate((v) => {
+    let s = {};
+    try { s = JSON.parse(localStorage.getItem('interviewpal.settings')) || {}; } catch { /* damaged: start again */ }
+    localStorage.setItem('interviewpal.settings', JSON.stringify({ ...s, showModelAnswer: v }));
+  }, Boolean(on));
+}
+
 // Load the demo set, tick it, and start a Practice session.
 export async function startSession(p, { count = 3, difficulty = 'medium' } = {}) {
   await p.click('.tabs button[data-screen="questions"]');
@@ -72,7 +82,7 @@ export async function startSession(p, { count = 3, difficulty = 'medium' } = {})
   await p.click('.tabs button[data-screen="practice"]');
   await p.evaluate(() => document.querySelectorAll('#set-choices input').forEach((i) => { i.checked = i.parentElement.textContent.includes('Demo'); i.dispatchEvent(new Event('change', { bubbles: true })); }));
   await p.selectOption('#opt-order', 'serial'); await p.selectOption('#opt-difficulty', difficulty); await p.fill('#opt-count', String(count));
-  await p.setChecked('#opt-show-answer', false); await p.check('#fbk-none'); // a new installation starts on Guided rehearsal: say what these checks want
+  await setShowAnswer(p, false); await p.check('#fbk-none'); // a new installation starts on Guided rehearsal: say what these checks want
   await p.click('#start-btn');
   await ready(p); // the first question has been asked; Start answer has not been pressed
 }

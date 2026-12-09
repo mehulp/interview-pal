@@ -34,13 +34,14 @@ export function isNewInstall(stored) {
   return !PRACTICE_KEYS.some((key) => key in stored);
 }
 
-// Does the current setup differ from the chosen preset? `current` = { difficulty, easyTimer, showAnswer, feedback }
+// Does the current setup differ from the chosen preset? `current` = { difficulty, easyTimer, feedback }
+// Showing the reference answer is not compared: it is set only by the preset (there is no setup control for it), and the
+// Show answer button in the interview changes it for that session only.
 export function differsFromPreset(id, current) {
   const p = PRESETS[id];
   if (!p) return false;
   return current.difficulty !== p.difficulty
     || Boolean(current.easyTimer) !== p.easyTimer
-    || Boolean(current.showAnswer) !== p.showAnswer
     || current.feedback !== p.feedback;
 }
 
@@ -124,15 +125,14 @@ export function setsLabel(names) {
   return `${names[0]} and ${names.length - 1} more sets`;
 }
 
-// Two short lines. `method` is 'speak' or 'type'; `recording` is 'off' | 'audio' | 'video'.
-export function summaryLines({ count, setNames, preset, customised, method, recording, difficulty, easyTimer, feedback }) {
+// Two short lines. `method` is 'speak' or 'type' (the saved choice). Recording is not named: it is Off at every start.
+export function summaryLines({ count, setNames, preset, customised, method, difficulty, easyTimer, feedback }) {
   const approach = isPreset(preset) ? PRESETS[preset].label + (customised ? ' (customised)' : '') : 'Your own settings';
   const first = [
     `${count} question${count === 1 ? '' : 's'}`,
     setsLabel(setNames),
     approach,
     method === 'speak' ? 'Speak' : 'Type',
-    `Recording ${recording}`,
   ].join(' · ');
   const second = `Pressure: ${PRESSURE_LABELS[difficulty]} · Time limit: ${timeLimitLabel(difficulty, easyTimer)} · Feedback: ${FEEDBACK_LABELS[feedback]}`;
   return { first, second };

@@ -4,7 +4,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch, newPage, ready, startAnswer, finish, next, check, done, vis, text, stats, AUDIT, overflow } from './lib.mjs';
+import { launch, newPage, ready, startAnswer, finish, next, check, done, vis, text, stats, AUDIT, overflow, setShowAnswer } from './lib.mjs';
 
 const OUT = process.env.SHOTS_DIR || mkdtempSync(join(tmpdir(), 'interviewpal-themes-'));
 mkdirSync(OUT, { recursive: true });
@@ -161,7 +161,7 @@ async function walk(theme) {
   await tab(p, 'questions'); await p.click('#demo-btn'); n += await state('questions');
   await tab(p, 'practice');
   await p.evaluate(() => document.querySelectorAll('#set-choices input').forEach((i) => { i.checked = i.parentElement.textContent.includes('Demo'); i.dispatchEvent(new Event('change', { bubbles: true })); }));
-  await p.selectOption('#opt-order', 'serial'); await p.fill('#opt-count', '2'); await p.check('#fbk-self'); await p.check('#opt-show-answer');
+  await p.selectOption('#opt-order', 'serial'); await p.fill('#opt-count', '2'); await p.check('#fbk-self'); await setShowAnswer(p, true);
   n += await state('setup');
   await p.click('#start-btn'); await ready(p);
   await p.check('#rec-mode-audio'); await startAnswer(p);

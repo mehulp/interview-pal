@@ -5,7 +5,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch, newPage, ready, startAnswer, finish, next, check, done, vis, text, stats, AUDIT, overflow } from './lib.mjs';
+import { launch, newPage, ready, startAnswer, finish, next, check, done, vis, text, stats, AUDIT, overflow, setShowAnswer } from './lib.mjs';
 
 const OUT = process.env.SHOTS_DIR || mkdtempSync(join(tmpdir(), 'interviewpal-workspace-'));
 mkdirSync(OUT, { recursive: true });
@@ -36,7 +36,7 @@ async function begin(p, { count = 2, showAnswer = false, selfMark = false, coach
   await p.evaluate(() => document.querySelectorAll('#set-choices input').forEach((i) => { i.checked = i.parentElement.textContent.includes('Workspace set'); i.dispatchEvent(new Event('change', { bubbles: true })); }));
   await p.evaluate(() => { const d = document.getElementById('more-options'); if (d) d.open = true; }); // contexts made without newPage() do not open it for us
   await p.selectOption('#opt-order', 'serial'); await p.selectOption('#opt-difficulty', difficulty); await p.fill('#opt-count', String(count));
-  await p.setChecked('#opt-show-answer', showAnswer); // (a new installation starts on Guided: say what we want)
+  await setShowAnswer(p, showAnswer); // (a new installation starts on Guided: say what we want)
   await p.check(coach ? '#fbk-coach' : selfMark ? '#fbk-self' : '#fbk-none');
   await p.click('#start-btn'); await ready(p); // asked, and waiting for Start answer
   if (selfView) { await p.click('#selfview-btn'); await p.waitForFunction(() => document.getElementById('self-view').srcObject !== null); } // self-view is off at every start

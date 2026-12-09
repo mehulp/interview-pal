@@ -695,6 +695,8 @@ Fifth step of the redesign in `docs/InterviewPal_UX_Code_Review.md`. Goal: start
 
 ### Three sections and More options
 
+*(Since the UI simplification, Phase 3, there are two: section 3 below was removed, its Speak/Type and Recording choices live only on the interview screen, the reference-answer checkbox is gone, and the start summary no longer mentions recording.)*
+
 1. **Questions.** Tick one or more sets. The screen says how many questions are available **after the level filter and after removing repeats**, and how many a session will actually contain. Then: number of questions, order, and **Question complexity** (the old "Question level": All / Easy only / Hard only; the stored values `all`, `easy`, `hard` and the per-question `level` are unchanged). If the requested number is more than the matching questions, it says so ("You asked for 10, but only 6 match, so the session will have 6."). With no usable questions at all, a clear link goes to the Questions tab.
 2. **Practice approach.** Two presets, **Guided rehearsal** and **Mock interview** (see below), and, separately, **Feedback**: *No feedback*, *Self-review* or *AI Coach*. Feedback maps onto what already exists: No feedback = Practice mode with self-marking off; Self-review = Practice mode with self-marking on; AI Coach = Coach mode (it is the same Coach, not a new mode). AI Coach is unavailable until an API key is saved in Settings, with a link to Settings. A checkbox **Show the reference answer while I answer** is here too, because the two presets differ on it.
 3. **Response and devices.** *Respond by* **Speak** / **Type** (the same `answerMethod` setting the interview uses; Type is chosen and Speak is off where the browser cannot recognise speech). The **microphone** list with a **Test microphone** button. An optional **Preview camera** button. **Recording: Off / Audio / Video**.
@@ -728,6 +730,8 @@ A **More options** disclosure holds: **Interview pressure** (see below) and the 
 - Privacy wording stays accurate: Practice makes no call to any AI service, but browser speech recognition may send speech to the browser's provider (in Chrome, to Google). The setup does not claim Practice is offline.
 
 ### Recording choice
+
+*(Removed from setup in the UI simplification, Phase 3: Recording is chosen only on the interview screen and is Off at the start of every session.)*
 
 **Recording: Off / Audio / Video** in setup is the starting value for the session's recording choice in the workspace panel. It is **Off every time the setup screen opens** (new page load, or coming back to setup after a session), and is not saved: the line beside it says "Not remembered: Off unless you choose it here for this session." Choosing it does not start anything: capture only begins when Start answer is pressed (Step 4). Video is still download-only and audio still needs Save. The target length stays in the recorder panel (labelled as a target).
 
@@ -918,7 +922,7 @@ Agreed with the owner after a read-only audit (9 Dec 2026): fewer controls, one 
 - **Camera preview removed** from setup, together with "Keep my camera on during the interview". Self-view is **off at the start of every session** and is turned on only with the **Self-view** button on the interview screen. The saved `selfView` setting is no longer read or written (an older installation that has it still counts as a returning user for the presets). Self-view still switches off when the session ends or setup opens.
 - *Still to check by hand (real Chrome):* with a real camera, the camera light stays off on setup and at the start of a session, comes on only when you press Self-view, and goes off when the session ends.
 
-### Phase 3: one place for each choice
+### Phase 3: one place for each choice (setup part built; Export all sets still to do)
 
 - **Respond by (Speak / Type)** is chosen only on the interview screen; the last choice is remembered (`answerMethod`), as before.
 - **Recording (Off / Audio / Video)** is chosen only on the interview screen; it is Off at the start of every session, as before.
@@ -926,6 +930,8 @@ Agreed with the owner after a read-only audit (9 Dec 2026): fewer controls, one 
 - With those gone, setup's **3. Response and devices** section is removed; setup has two sections and More options.
 - The start summary names the response method from the saved choice and no longer mentions recording (it is always Off at the start).
 - The speech privacy note appears once, in More options.
+- A short line at the end of Practice approach says that Speak or Type, recording and Show answer are on the interview screen.
+- The browser checks set the reference default by saving `showModelAnswer` (`setShowAnswer` in `tests/browser/lib.mjs`), since there is no control for it.
 - **Export all sets** is removed from the Set actions menu; it stays in the Backup card.
 
 ### Phase 4: compact recording

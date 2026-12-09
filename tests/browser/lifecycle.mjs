@@ -6,7 +6,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch, newPage, ready, startAnswer, finish, next, vis, text, stats, overflow, check, done, INIT, BASE } from './lib.mjs';
+import { launch, newPage, ready, startAnswer, finish, next, vis, text, stats, overflow, check, done, INIT, BASE, setShowAnswer } from './lib.mjs';
 
 const OUT = process.env.SHOTS_DIR || mkdtempSync(join(tmpdir(), 'interviewpal-lifecycle-'));
 mkdirSync(OUT, { recursive: true });
@@ -45,7 +45,7 @@ async function open(p, { count = 3, difficulty = 'medium', coach = false, selfMa
   await p.evaluate(() => document.querySelectorAll('#set-choices input').forEach((i) => { i.checked = i.parentElement.textContent.includes('Demo'); i.dispatchEvent(new Event('change', { bubbles: true })); }));
   await p.selectOption('#opt-order', 'serial'); await p.selectOption('#opt-difficulty', difficulty); await p.fill('#opt-count', String(count));
   await p.check(coach ? '#fbk-coach' : selfMark ? '#fbk-self' : '#fbk-none'); // (a new installation starts on Guided: say what we want)
-  await p.setChecked('#opt-show-answer', showAnswer);
+  await setShowAnswer(p, showAnswer);
   await p.click('#start-btn');
 }
 const gumCount = (p) => p.evaluate(() => window.__stats.gum);

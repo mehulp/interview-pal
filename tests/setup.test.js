@@ -27,15 +27,20 @@ test('only a genuinely new installation counts as new', () => {
 });
 
 test('Customised: shown only when the choices differ from the chosen preset', () => {
-  const guided = { difficulty: 'easy', easyTimer: false, showAnswer: true, feedback: 'self' };
+  const guided = { difficulty: 'easy', easyTimer: false, feedback: 'self' };
   assert.equal(differsFromPreset('guided', guided), false);
   assert.equal(differsFromPreset('guided', { ...guided, feedback: 'none' }), true);
-  assert.equal(differsFromPreset('guided', { ...guided, showAnswer: false }), true);
   assert.equal(differsFromPreset('guided', { ...guided, easyTimer: true }), true);
-  assert.equal(differsFromPreset('mock', { ...guided, difficulty: 'medium', showAnswer: false }), false);
+  assert.equal(differsFromPreset('mock', { ...guided, difficulty: 'medium' }), false);
   assert.equal(presetStatus('guided', { ...guided, difficulty: 'hard' }).label, 'Guided rehearsal (customised)');
   assert.equal(presetStatus('', guided).label, 'Your own settings');
   assert.equal(presetStatus('', guided).customised, false);
+});
+
+test('Customised: showing the reference answer is not compared (only the preset sets it)', () => {
+  const guided = { difficulty: 'easy', easyTimer: false, feedback: 'self' };
+  assert.equal(differsFromPreset('guided', { ...guided, showAnswer: false }), false);
+  assert.equal(differsFromPreset('mock', { difficulty: 'medium', easyTimer: false, feedback: 'self', showAnswer: true }), false);
 });
 
 test('feedback maps to the existing settings and back; Coach needs a key', () => {
@@ -80,12 +85,12 @@ test('Start is blocked only when practice is impossible, with something to do ab
   assert.deepEqual(startBlock({ everything: 3, setsTicked: 1, matching: 2 }), { ok: true, reason: '' });
 });
 
-test('the start summary names questions, sets, approach, method, recording, time limit and feedback', () => {
-  const lines = summaryLines({ count: 10, setNames: ['Introduction & HR'], preset: 'guided', customised: false, method: 'speak', recording: 'off', difficulty: 'easy', easyTimer: false, feedback: 'self' });
-  assert.equal(lines.first, '10 questions · Introduction & HR · Guided rehearsal · Speak · Recording off');
+test('the start summary names questions, sets, approach, method, time limit and feedback (not recording: Off at every start)', () => {
+  const lines = summaryLines({ count: 10, setNames: ['Introduction & HR'], preset: 'guided', customised: false, method: 'speak', difficulty: 'easy', easyTimer: false, feedback: 'self' });
+  assert.equal(lines.first, '10 questions · Introduction & HR · Guided rehearsal · Speak');
   assert.equal(lines.second, 'Pressure: Relaxed · Time limit: none · Feedback: Self-review');
-  const own = summaryLines({ count: 1, setNames: ['A', 'B', 'C'], preset: '', customised: false, method: 'type', recording: 'video', difficulty: 'hard', easyTimer: false, feedback: 'coach' });
-  assert.equal(own.first, '1 question · A and 2 more sets · Your own settings · Type · Recording video');
+  const own = summaryLines({ count: 1, setNames: ['A', 'B', 'C'], preset: '', customised: false, method: 'type', difficulty: 'hard', easyTimer: false, feedback: 'coach' });
+  assert.equal(own.first, '1 question · A and 2 more sets · Your own settings · Type');
   assert.equal(own.second, 'Pressure: Challenging · Time limit: 90 sec per answer · Feedback: AI Coach');
   assert.equal(setsLabel(['A', 'B']), 'A and B');
 });

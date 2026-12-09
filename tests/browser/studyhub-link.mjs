@@ -207,8 +207,8 @@ const tab = (p, n) => p.click(`.tabs button[data-screen="${n}"]`);
   const p = await newPage(b);
   await stub(p);
   await open(p); await addPack(p);
-  await p.check('#setup-rec-audio');
   await p.fill('#opt-count', '1'); await p.click('#start-btn'); await ready(p);
+  await p.check('#rec-mode-audio'); // recording is chosen on the interview screen
   await startAnswer(p); await p.waitForSelector('#rec-stop:not([hidden])'); await p.waitForTimeout(1200);
   await p.fill('#answer', 'with audio'); await finish(p); await next(p); await p.waitForSelector('#finished:not([hidden])');
   check('the summary has the button and the unsaved recording is waiting', (await vis(p, '#back-to-plan')) && (await vis(p, '#rec-indicator')));

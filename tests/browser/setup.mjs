@@ -1,11 +1,12 @@
-// The setup screen (UX redesign Step 5): three sections and More options, presets that are only applied when chosen,
+// The setup screen (UX redesign Step 5, simplified): two sections and More options, presets that are only applied when chosen,
 // feedback mapped to Practice/Coach, counts and notes, the start summary, the Microphone choice, no camera on setup
-// (self-view off at every start), recording resetting to Off, and the right configuration reaching the interview.
+// (self-view off at every start), Speak/Type and Recording chosen only in the interview, the reference default from the
+// presets, and the right configuration reaching the interview.
 // Devices are SIMULATED (fake microphone and camera, stand-in speech recogniser): see README.md.
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch, newPage, ready, startAnswer, finish, next, vis, text, stats, overflow, AUDIT, check, done } from './lib.mjs';
+import { launch, newPage, ready, startAnswer, finish, next, vis, text, stats, overflow, AUDIT, check, done, setShowAnswer } from './lib.mjs';
 
 const OUT = process.env.SHOTS_DIR || mkdtempSync(join(tmpdir(), 'interviewpal-setup-'));
 mkdirSync(OUT, { recursive: true });
@@ -28,6 +29,7 @@ const settings = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('interv
 const live = async (p) => (await stats(p)).live;
 const tab = (p, n) => p.click(`.tabs button[data-screen="${n}"]`);
 const value = (p, sel) => p.inputValue(sel);
+const savedShow = async (p) => (await settings(p))?.showModelAnswer; // the reference default (set only by the presets)
 
 const set = (id, name, qs) => ({ id, name, questions: qs.map(([question, level, answer], i) => ({ id: `${id}${i}`, question, level, answer: answer ?? `Answer to ${question}`, topic: 'T' })) });
 async function seedSets(p, sets) {
@@ -44,12 +46,14 @@ const SETS = [
 {
   const p = await newPage(b, { init: [KEEP_MORE_CLOSED] });
   await tab(p, 'questions'); await p.click('#demo-btn'); await tab(p, 'practice');
-  check('three numbered sections are on one screen (no wizard)', (await p.locator('#setup .setup-section').count()) === 3 && (await vis(p, '#start-btn')));
+  check('two numbered sections are on one screen (no wizard), with no Response and devices section left', (await p.locator('#setup .setup-section').count()) === 2 && (await p.locator('#sec-devices').count()) === 0 && !(await text(p, '#setup')).includes('Response and devices') && (await vis(p, '#start-btn')));
   check('a new installation starts on Guided rehearsal', await p.locator('#preset-guided').isChecked() && !(await p.locator('#preset-mock').isChecked()));
-  check('Guided defaults: reference shown, Relaxed, Self-review, recording Off', (await p.locator('#opt-show-answer').isChecked()) && (await value(p, '#opt-difficulty')) === 'easy' && (await p.locator('#fbk-self').isChecked()) && (await p.locator('#setup-rec-off').isChecked()));
-  check('the summary names the questions, preset, method and recording, and a second line has the time limit and feedback', (await text(p, '#start-summary-1')).includes('Guided rehearsal') && (await text(p, '#start-summary-1')).includes('Recording off') && (await text(p, '#start-summary-2')).includes('Time limit: none') && (await text(p, '#start-summary-2')).includes('Feedback: Self-review'), await text(p, '#start-summary-1'));
+  check('Guided defaults: reference shown (saved), Relaxed, Self-review', (await savedShow(p)) === true && (await value(p, '#opt-difficulty')) === 'easy' && (await p.locator('#fbk-self').isChecked()));
+  check('the summary names the questions, preset and method (not recording), and a second line has the time limit and feedback', (await text(p, '#start-summary-1')).includes('Guided rehearsal') && (await text(p, '#start-summary-1')).endsWith('· Type') && !(await text(p, '#start-summary-1')).includes('Recording') && (await text(p, '#start-summary-2')).includes('Time limit: none') && (await text(p, '#start-summary-2')).includes('Feedback: Self-review'), await text(p, '#start-summary-1'));
   check('More options is closed; pressure, accents and experimental recogniser are inside it', !(await p.evaluate(() => document.getElementById('more-options').open)) && !(await vis(p, '#opt-difficulty')) && !(await vis(p, '#opt-ondevice')) && !(await vis(p, '#voice-lang')));
-  check('essentials stay visible: sets, count, order, complexity, presets, feedback, Speak/Type, recording', (await Promise.all(['#set-choices', '#opt-count', '#opt-order', '#opt-level', '#preset-guided', '#fbk-self', '#setup-method-type', '#setup-rec-off'].map((s) => vis(p, s)))).every(Boolean));
+  check('essentials stay visible: sets, count, order, complexity, presets, feedback', (await Promise.all(['#set-choices', '#opt-count', '#opt-order', '#opt-level', '#preset-guided', '#fbk-self'].map((s) => vis(p, s)))).every(Boolean));
+  check('setup has no Speak/Type, Recording or Show reference controls, and says where they are', (await p.locator('#setup-method-seg, #setup-rec-seg, #opt-show-answer, input[name="setup-method"], input[name="setup-rec"]').count()) === 0 && (await text(p, '#setup')).includes('on the interview screen'));
+  check('the speech privacy note appears once on setup (in More options)', (await p.evaluate(() => (document.getElementById('setup').textContent.match(/speech to Google|speech is sent to Google/g) || []).length)) === 1 && await p.evaluate(() => document.getElementById('more-options').textContent.includes('sends your speech to Google')));
   check('the Microphone choice is inside More options', await p.evaluate(() => !!document.querySelector('#more-options #opt-mic')) && !(await vis(p, '#opt-mic')));
   check('"Question level" is now "Question complexity", with the same values', (await text(p, '#setup')).includes('Question complexity') && !(await text(p, '#setup')).includes('Question level') && (await p.locator('#opt-level option').evaluateAll((o) => o.map((x) => x.value).join())) === 'all,easy,hard');
   await shot(p, 'setup-new-user-desktop', { fullPage: true });
@@ -70,7 +74,7 @@ const SETS = [
   const after = await settings(p);
   check('nothing was written on load (the saved settings are exactly as they were)', JSON.stringify(before) === JSON.stringify(after), JSON.stringify(after));
   check('no preset is selected, and the screen says these are your own settings', !(await p.locator('#preset-guided').isChecked()) && !(await p.locator('#preset-mock').isChecked()) && (await text(p, '#preset-status')).includes('Your own settings'));
-  check('the saved choices are shown: Challenging, reference off, No feedback, 7 questions, random', (await value(p, '#opt-difficulty')) === 'hard' && !(await p.locator('#opt-show-answer').isChecked()) && (await p.locator('#fbk-none').isChecked()) && (await value(p, '#opt-count')) === '7' && (await value(p, '#opt-order')) === 'random');
+  check('the saved choices are shown: Challenging, reference off, No feedback, 7 questions, random', (await value(p, '#opt-difficulty')) === 'hard' && (await savedShow(p)) === false && (await p.locator('#fbk-none').isChecked()) && (await value(p, '#opt-count')) === '7' && (await value(p, '#opt-order')) === 'random');
   check('the saved theme is still applied', (await p.getAttribute('html', 'data-theme')) === 'teal');
   await p.context().close();
 }
@@ -81,24 +85,27 @@ const SETS = [
   await seedSets(p, SETS);
   await tickOnly(p, 'Alpha'); await p.fill('#opt-count', '3'); await p.selectOption('#opt-order', 'random');
   await p.click('#preset-mock');
-  check('choosing Mock applies its defaults: Standard, reference hidden, Self-review', (await value(p, '#opt-difficulty')) === 'medium' && !(await p.locator('#opt-show-answer').isChecked()) && (await p.locator('#fbk-self').isChecked()));
+  check('choosing Mock applies its defaults: Standard, reference hidden, Self-review', (await value(p, '#opt-difficulty')) === 'medium' && (await savedShow(p)) === false && (await p.locator('#fbk-self').isChecked()));
   check('and leaves everything else alone: sets, count and order', (await value(p, '#opt-count')) === '3' && (await value(p, '#opt-order')) === 'random' && (await p.locator('#set-choices input:checked').count()) === 1);
   let s = await settings(p);
   check('the preset and its settings were saved (merged): preset, pressure, reference, feedback', s.preset === 'mock' && s.practiceDifficulty === 'medium' && s.showModelAnswer === false && s.mode === 'practice' && s.practiceSelfMark === true, JSON.stringify(s));
   check('Mock is shown as selected, not customised', (await text(p, '#preset-status')).includes('Mock interview selected'));
+  await setShowAnswer(p, true); await tab(p, 'history'); await tab(p, 'practice');
+  check('a different saved reference choice does not count as customised (only the preset sets it)', (await text(p, '#preset-status')).includes('Mock interview selected'), await text(p, '#preset-status'));
+  await setShowAnswer(p, false);
   await p.check('#fbk-none');
   check('changing feedback shows Customised', (await text(p, '#preset-status')).includes('customised') && (await text(p, '#start-summary-1')).includes('Mock interview (customised)'), await text(p, '#preset-status'));
-  check('and nothing else moved: still Standard, reference hidden', (await value(p, '#opt-difficulty')) === 'medium' && !(await p.locator('#opt-show-answer').isChecked()));
+  check('and nothing else moved: still Standard, reference hidden', (await value(p, '#opt-difficulty')) === 'medium' && (await savedShow(p)) === false);
   // unrelated changes and refreshes must not reapply the preset
-  await p.check('#opt-show-answer'); await p.selectOption('#opt-difficulty', 'hard');
+  await p.selectOption('#opt-difficulty', 'hard');
   await tickOnly(p, 'Alpha', 'Beta'); await p.fill('#opt-count', '2'); await p.check('#fbk-none');
   await tab(p, 'history'); await tab(p, 'practice');
-  check('changing sets, count and feedback, and leaving and returning, did not reapply the preset', (await value(p, '#opt-difficulty')) === 'hard' && (await p.locator('#opt-show-answer').isChecked()) && (await p.locator('#fbk-none').isChecked()), `${await value(p, '#opt-difficulty')}`);
+  check('changing sets, count and feedback, and leaving and returning, did not reapply the preset', (await value(p, '#opt-difficulty')) === 'hard' && (await savedShow(p)) === false && (await p.locator('#fbk-none').isChecked()), `${await value(p, '#opt-difficulty')}`);
   check('Customised is still shown, and the chosen preset is still Mock', (await text(p, '#preset-status')).includes('customised') && (await p.locator('#preset-mock').isChecked()));
-  await p.selectOption('#opt-difficulty', 'medium'); await p.uncheck('#opt-show-answer'); await p.check('#fbk-self');
+  await p.selectOption('#opt-difficulty', 'medium'); await p.check('#fbk-self');
   check('putting the choices back to the preset removes Customised', !(await text(p, '#preset-status')).includes('customised'));
   await p.click('#preset-guided');
-  check('choosing Guided again applies Guided: Relaxed, reference shown', (await value(p, '#opt-difficulty')) === 'easy' && (await p.locator('#opt-show-answer').isChecked()));
+  check('choosing Guided again applies Guided: Relaxed, reference shown', (await value(p, '#opt-difficulty')) === 'easy' && (await savedShow(p)) === true);
   await p.context().close();
 }
 
@@ -150,46 +157,51 @@ const SETS = [
   await p.context().close();
 }
 
-/* ===== 6. Speak / Type, and unsupported speech recognition ===== */
+/* ===== 6. Speak / Type: chosen only in the interview, remembered; unsupported speech recognition ===== */
 {
   const p = await newPage(b);
-  check('no speech recognition: Type is chosen, Speak is off, and the note says so', (await p.locator('#setup-method-type').isChecked()) && (await p.locator('#setup-method-speak').isDisabled()) && (await text(p, '#setup-speech-note')).includes('cannot recognise speech'));
-  await p.click('#start-btn').catch(() => {});
   await tab(p, 'questions'); await p.click('#demo-btn'); await tab(p, 'practice');
-  await p.fill('#opt-count', '1'); await p.click('#start-btn'); await ready(p); await startAnswer(p);
+  check('no speech recognition: the summary says Type', (await text(p, '#start-summary-1')).endsWith('· Type'), await text(p, '#start-summary-1'));
+  await p.fill('#opt-count', '1'); await p.click('#start-btn'); await ready(p);
+  check('the interview opens on Type, Speak is off, and the status line says why', (await p.locator('#method-type').isChecked()) && (await p.locator('#method-speak').isDisabled()) && (await text(p, '#status')).includes('Not supported'));
+  await startAnswer(p);
   check('typing works with no recognition (the interview is usable)', (await p.locator('#method-type').isChecked()) && (await p.locator('#answer').isEditable()));
   await p.context().close();
 }
 {
   const p = await newPage(b, { init: [SPEECH] });
-  check('with recognition: Speak is the default, and the note explains where speech goes', (await p.locator('#setup-method-speak').isChecked()) && (await text(p, '#setup-speech-note')).includes('sent to Google'));
-  check('Practice is not described as offline: the note says it is not guaranteed to work offline', (await text(p, '#setup')).includes('not guaranteed to work offline'));
-  await p.check('#setup-method-type');
-  check('choosing Type is remembered in the same setting the interview uses', (await settings(p)).answerMethod === 'type');
   await tab(p, 'questions'); await p.click('#demo-btn'); await tab(p, 'practice');
-  await p.fill('#opt-count', '1'); await p.click('#start-btn'); await ready(p);
-  check('the interview opens on Type, and nothing is listened to until Start answer', (await p.locator('#method-type').isChecked()) && ((await p.evaluate(() => window.__listens)) || 0) === 0);
+  check('with recognition and nothing chosen yet: the summary says Speak', (await text(p, '#start-summary-1')).endsWith('· Speak'), await text(p, '#start-summary-1'));
+  check('Practice is not described as offline: the note says it is not guaranteed to work offline', (await text(p, '#setup')).includes('not guaranteed to work offline'));
+  await p.fill('#opt-count', '2'); await p.click('#start-btn'); await ready(p);
+  check('the interview opens on Speak, and nothing is listened to until Start answer', (await p.locator('#method-speak').isChecked()) && ((await p.evaluate(() => window.__listens)) || 0) === 0);
+  await p.check('#method-type');
+  check('choosing Type in the interview is remembered (answerMethod)', (await settings(p)).answerMethod === 'type');
+  await p.click('#end-btn'); await p.waitForSelector('#finished:not([hidden])');
+  await p.click('#again-btn');
+  check('back on setup, the summary follows the remembered choice: Type', (await text(p, '#start-summary-1')).endsWith('· Type'), await text(p, '#start-summary-1'));
+  await p.click('#start-btn'); await ready(p);
+  check('and the next interview opens on Type', (await p.locator('#method-type').isChecked()) && ((await p.evaluate(() => window.__listens)) || 0) === 0);
   await p.context().close();
 }
 
-/* ===== 7. Recording is a per-session choice, Off every time setup opens ===== */
+/* ===== 7. Recording is chosen only in the interview; Off at the start of every session; never saved ===== */
 {
   const p = await newPage(b, { init: [SPY] });
   await tab(p, 'questions'); await p.click('#demo-btn'); await tab(p, 'practice');
-  check('the line beside Recording says it is not remembered', (await text(p, '#setup-rec-note')).includes('Not remembered'));
-  await p.check('#setup-rec-audio');
-  check('the summary follows the choice', (await text(p, '#start-summary-1')).includes('Recording audio'));
+  check('setup has no Recording choice and the summary does not mention recording', (await p.locator('input[name="setup-rec"]').count()) === 0 && !(await text(p, '#start-summary-1')).includes('Recording'));
   await p.fill('#opt-count', '2'); await p.click('#start-btn'); await ready(p);
-  check('the interview opens with Audio chosen, but nothing is recording or requested', (await p.locator('#rec-mode-audio').isChecked()) && (await stats(p)).gum === 0 && (await p.evaluate(() => window.__recorders)) === 0);
-  check('recording is not saved in the settings', !JSON.stringify(await settings(p)).toLowerCase().includes('record'));
+  check('the interview opens with Recording Off, and nothing is recording or requested', (await p.locator('#rec-mode-off').isChecked()) && (await stats(p)).gum === 0 && (await p.evaluate(() => window.__recorders)) === 0);
+  await p.check('#rec-mode-audio');
+  check('choosing Audio in the interview starts nothing by itself', (await stats(p)).gum === 0 && (await p.evaluate(() => window.__recorders)) === 0);
   await startAnswer(p); await p.waitForSelector('#rec-stop:not([hidden])');
+  const began = await p.waitForFunction(() => window.__recorders === 1, null, { timeout: 5000 }).then(() => true, () => false); // once the microphone is allowed
+  check('Start answer starts the recording', began);
+  check('recording is not saved in the settings', !JSON.stringify(await settings(p)).toLowerCase().includes('"recording'));
   await p.fill('#answer', 'x'); await finish(p); await p.click('#end-btn'); await p.waitForSelector('#finished:not([hidden])');
   await p.click('#again-btn');
-  check('back on setup after the session, Recording is Off again', await p.locator('#setup-rec-off').isChecked());
   await p.click('#start-btn'); await ready(p);
-  check('and the next session starts with Recording Off', await p.locator('#rec-mode-off').isChecked());
-  await p.reload(); await tab(p, 'practice');
-  check('a reload also resets it to Off', await p.locator('#setup-rec-off').isChecked());
+  check('the next session starts with Recording Off again', await p.locator('#rec-mode-off').isChecked());
   await p.context().close();
 }
 
@@ -288,7 +300,7 @@ const SETS = [
   const order = [];
   await p.focus('#opt-count');
   for (let i = 0; i < 60; i++) { await p.keyboard.press('Tab'); order.push(await p.evaluate(() => document.activeElement.id || document.activeElement.tagName)); if (order.at(-1) === 'start-btn') break; }
-  check('Tab reaches the controls in a sensible order and ends at Start', order.at(-1) === 'start-btn' && order.includes('setup-method-type') && order.indexOf('fbk-self') < order.indexOf('setup-method-type'), order.join(' '));
+  check('Tab reaches the controls in a sensible order and ends at Start', order.at(-1) === 'start-btn' && order.includes('fbk-self'), order.join(' '));
   await p.keyboard.press('Enter');
   await ready(p);
   check('Enter on Start starts the interview', await vis(p, '#interview'));
