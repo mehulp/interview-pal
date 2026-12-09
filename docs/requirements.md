@@ -943,6 +943,7 @@ Agreed with the owner after a read-only audit (9 Dec 2026): fewer controls, one 
 ### Follow-up: your own sets first on the Questions tab
 
 - The Questions tab shows, from the top: the Study Hub link bar (only for a linked visit), the **question library** (your sets, Add and Import), then **Question packs**, then **Backup**. Before, Question packs came first.
+- Setup's link **Add a ready-made question pack, or your own questions** (shown when there are no usable questions) opens the Questions tab scrolled to the **Question packs** card, with focus on its heading (smooth scrolling only when reduced motion is not requested). If leaving setup is refused, nothing scrolls.
 
 ## Acceptance criteria for v1
 

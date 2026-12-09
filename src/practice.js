@@ -304,7 +304,18 @@ export function initPractice(avatar) {
     ...document.querySelectorAll('input[name="feedback"]')].forEach((control) =>
     control.addEventListener('change', refreshSetup));
   optCount.addEventListener('input', refreshSetup);
-  $('to-questions').addEventListener('click', (e) => { e.preventDefault(); document.querySelector('.tabs [data-screen="questions"]').click(); });
+  // "Add a ready-made question pack, or your own questions": open the Questions tab at the Question packs card (it sits
+  // below your own sets). The tab switch is asynchronous, so this waits a frame; focus goes to the card's heading.
+  $('to-questions').addEventListener('click', (e) => {
+    e.preventDefault();
+    document.querySelector('.tabs [data-screen="questions"]').click();
+    requestAnimationFrame(() => {
+      if ($('screen-questions').hidden) return; // the switch was refused (for example, an unsaved edit): stay put
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      $('packs-card').scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+      $('packs-title').focus({ preventScroll: true });
+    });
+  });
 
   // Forget a start that is still loading (the user left the Interview tab): it must not open a session later.
   function cancelStartup() {

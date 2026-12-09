@@ -133,6 +133,8 @@ const SETS = [
   check('empty sets: no usable questions, a clear link to Questions, Start is off', (await text(p, '#available')).includes('No questions') && (await vis(p, '#to-questions')) && (await p.locator('#start-btn').isDisabled()) && (await text(p, '#setup-status')).includes('Add some questions'), await text(p, '#available'));
   await p.click('#to-questions');
   check('the link goes to the Questions tab', await vis(p, '#screen-questions'));
+  const atPacks = await p.waitForFunction(() => { const r = document.getElementById('packs-card').getBoundingClientRect(); return r.top >= -1 && r.top < window.innerHeight / 2; }, null, { timeout: 5000 }).then(() => true, () => false);
+  check('and scrolls to the Question packs card, with focus on its heading', atPacks && (await p.evaluate(() => document.activeElement?.id)) === 'packs-title', await p.evaluate(() => `${document.getElementById('packs-card').getBoundingClientRect().top} ${document.activeElement?.id}`));
   await p.context().close();
 }
 
