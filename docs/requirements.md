@@ -902,6 +902,35 @@ Found by the owner while using the published app (7 Dec 2026). One small commit 
   - **Answer again** in the review of every session (any set, any mode or pressure), a small button in the row under the main button (Next question stays the one main action; Repeat and Skip are not shown in review). It asks the same question again from the start: the interviewer says a short lead-in from `src/phrases.js` (`again`) and the question, with a fresh timer, a fresh response box and, if recording is on, a new recording (the existing one-pending-recording rule applies, as for Next). It is unavailable at the same moments as Next (while Coach feedback is loading or needs a choice, or while the session is ending). The progress line shows the try: "Question 3 of 13 · try 2". The review's existing **Try again** (retry Coach feedback) is unchanged, hence the different name.
   - **Counting.** Each try is saved as its own result in History, with `attempt` (1, 2, …), so the summary lists every try ("(try 2)"). Everything that counts questions uses each question's **final try**: its latest handed-in try (not skipped, not incomplete), or its latest try when none was handed in. That covers the summary's counts, marks and average, the History row, weak spots, the progress trend, the topic heat map, Practise weak questions, and the practice report sent back to Study Hub, so retries never inflate "6 of 6 answered". The summary adds "N extra tries" when there were any. Old records (no `attempt`) count exactly as before. The rule is `finalAttempts` in `src/history.js` (tested).
 
+## UI simplification (unreleased)
+
+Agreed with the owner after a read-only audit (9 Dec 2026): fewer controls, one place for each choice. The interview, recording and Study Hub link flows are unchanged. One small commit per phase, with the owner's review between phases.
+
+### Phase 1: small polish
+
+- Large buttons (`button.big`) have horizontal padding (12px 20px), so a button that is not full width never clips its text.
+- On the **last question's review**, **End session** is hidden, because the main button already says **Finish session**. It stays visible while Coach feedback is still loading or needs a choice (Finish session is disabled then, so End session is the only way out), and on every other question.
+
+### Phase 2: no device checks on setup
+
+- **Microphone check removed** from setup (Test microphone, meter, advice) and from Settings (the Microphone check card). `src/miccheck.js` is deleted. The **Microphone** choice moves into setup's **More options**; it is still remembered (`micDeviceId`) and used by speech to text and recording. The microphone names are refreshed after the first time the browser allows the microphone.
+- **Camera preview removed** from setup, together with "Keep my camera on during the interview". Self-view is **off at the start of every session** and is turned on only with the **Self-view** button on the interview screen. The saved `selfView` setting is no longer read.
+
+### Phase 3: one place for each choice
+
+- **Respond by (Speak / Type)** is chosen only on the interview screen; the last choice is remembered (`answerMethod`), as before.
+- **Recording (Off / Audio / Video)** is chosen only on the interview screen; it is Off at the start of every session, as before.
+- **Show the reference answer** is no longer a setup checkbox. Its default comes from the preset (Guided: shown; Mock: hidden); during a session the Show/Hide answer button changes it for that session only. Whether the reference is shown no longer counts towards "customised".
+- With those gone, setup's **3. Response and devices** section is removed; setup has two sections and More options.
+- The start summary names the response method from the saved choice and no longer mentions recording (it is always Off at the start).
+- The speech privacy note appears once, in More options.
+- **Export all sets** is removed from the Set actions menu; it stays in the Backup card.
+
+### Phase 4: compact recording
+
+- While a recording is running, the recorder panel shows only the clock, Stop recording and the status line (the mode choice, the target length and the explanatory note are hidden until it stops).
+- The **Hide/Show preview** button is removed: while video records, the small mirrored preview is always shown.
+
 ## Acceptance criteria for v1
 
 - With no API key, load a .docx with 10 questions, review the extracted pairs, and run a Practice session with difficulty, timer and order.

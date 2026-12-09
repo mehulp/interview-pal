@@ -172,6 +172,7 @@ textarea {
 button.big {
   flex: 1;
   min-height: 52px;
+  padding: 12px 20px; /* so a button that is not full width never clips its text */
   font-size: 1.1rem;
   font-weight: 600;
   border: 0;

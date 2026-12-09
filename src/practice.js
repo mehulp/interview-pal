@@ -638,6 +638,9 @@ export function initPractice(avatar) {
     primaryBtn.textContent = act.label;
     primaryBtn.disabled = act.disabled || endRequested;
     primaryBtn.dataset.kind = act.kind;
+    // On the last review the main button already says Finish session. While Coach is still deciding, Finish session
+    // is disabled, so End session stays: it is then the only way out.
+    $('end-btn').hidden = phase === 'review' && isLast && !feedbackBlocking;
     $('primary-hint').textContent = $('primary-hint').dataset.lead || HINTS[phase] || '';
     answerAgainBtn.hidden = phase !== 'review'; // the same question again, as a new try: only once this try is reviewed
     answerAgainBtn.disabled = feedbackBlocking || endRequested;

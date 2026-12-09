@@ -219,7 +219,25 @@ async function answerShownAfter(label, steps, viewport = DESKTOP) {
   await answerQ(p, 'I would listen first and agree one visible goal.');
   await p.waitForSelector('#fb-result:not([hidden])');
   check('Coach feedback: the question stays on screen above it', (await vis(p, '#question-text')) && (await text(p, '#question-text')).startsWith('You have joined'));
-  check('Coach feedback: the single End session button is still reachable', await vis(p, '#end-btn'));
+  check('Coach feedback on the last question: Finish session is the way out, and End session is hidden', !(await vis(p, '#end-btn')) && (await text(p, '#primary-btn')) === 'Finish session' && (await p.locator('#primary-btn').isEnabled()));
+  check('no page errors', p.errors.length === 0, p.errors.join());
+  await p.context().close();
+}
+{
+  // While Coach is still marking the last answer, Finish session is disabled, so End session stays: the only way out
+  const p = await newPage(b, { viewport: DESKTOP, init: [COACH_KEY] });
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await p.route('https://api.anthropic.com/**', async (route) => { await held; await route.abort(); });
+  await begin(p, { coach: true, count: 1 });
+  await answerQ(p, 'one');
+  await p.waitForSelector('#fb-loading:not([hidden])');
+  check('Coach still marking the last answer: Finish session is disabled and End session is shown', (await p.locator('#primary-btn').isDisabled()) && (await vis(p, '#end-btn')));
+  release();
+  await p.waitForSelector('#fb-error:not([hidden])');
+  check('Coach failed on the last answer (a choice is needed): End session is still shown', await vis(p, '#end-btn'));
+  await p.click('#fb-skip');
+  check('after Skip feedback: Finish session is enabled and End session is hidden', (await p.locator('#primary-btn').isEnabled()) && !(await vis(p, '#end-btn')));
   check('no page errors', p.errors.length === 0, p.errors.join());
   await p.context().close();
 }

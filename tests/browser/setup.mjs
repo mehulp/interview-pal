@@ -314,7 +314,7 @@ const SETS = [
   check('Mock: the reference is hidden at first and the hard countdown is running (Standard rules)', !(await vis(p, '#model-answer')) && (await vis(p, '#timer')) && /⏱ (2:00|1:5\d)/.test(await text(p, '#timer')), await text(p, '#timer'));
   await startAnswer(p); await p.fill('#answer', 'closed book'); await finish(p); await next(p); await ready(p);
   await p.click('#answer-toggle'); await startAnswer(p); await p.fill('#answer', 'peeked'); await finish(p);
-  await p.click('#end-btn'); await p.waitForSelector('#finished:not([hidden])');
+  await next(p); await p.waitForSelector('#finished:not([hidden])'); // the last review: Finish session (End session is hidden there)
   const h2 = JSON.parse(await p.evaluate(() => localStorage.getItem('interviewpal.history')))[0];
   check('Mock: revealing the reference during an answer keeps the assisted flag; the closed-book answer is unflagged', h2.results[0].answerShown === false && h2.results[1].answerShown === true && h2.answersVisible === true, JSON.stringify(h2.results.map((r) => r.answerShown)));
   check('the first session in History is unchanged by choosing a preset later', JSON.parse(await p.evaluate(() => localStorage.getItem('interviewpal.history'))).length === 2);
