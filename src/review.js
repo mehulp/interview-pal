@@ -543,8 +543,6 @@ $('clear-btn').addEventListener('click', async () => {
   $('add-btn').focus();
 });
 
-$('menu-export').addEventListener('click', () => { closeMenu(); exportAll(); });
-
 // Practise this set: open setup with only this set ticked. It starts nothing, asks for no device, changes no preset.
 $('practise-set').addEventListener('click', () => practiseSet(activeId));
 

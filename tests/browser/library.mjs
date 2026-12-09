@@ -62,7 +62,7 @@ const NOTES = { name: 'notes.md', mimeType: 'text/markdown', buffer: Buffer.from
   const p = await newPage(b, { init: [INIT], viewport: { width: 1280, height: 900 } });
   await open(p);
   check('a compact set selector, the set title and count, and the set actions are in the header', (await vis(p, '#set-select')) && (await text(p, '#set-name')) === 'Alpha' && (await text(p, '#pair-count')) === '(6)' && (await vis(p, '#add-btn')) && (await vis(p, '#import-open')) && (await vis(p, '#practise-set')) && (await vis(p, '#set-menu-btn')));
-  check('Rename, Delete and Export sit in the Set actions menu, not among the routine buttons', !(await vis(p, '#set-rename')) && !(await vis(p, '#set-delete')) && !(await vis(p, '#menu-export')));
+  check('Rename, Clear and Delete sit in the Set actions menu, not among the routine buttons', !(await vis(p, '#set-rename')) && !(await vis(p, '#set-delete')) && !(await vis(p, '#clear-btn')));
   const rows = await p.locator('.q-row').allInnerTexts();
   check('rows show the title, topic, complexity and whether a reference answer exists', rows[0].includes('How do you delegate?') && rows[0].includes('People') && rows[0].includes('Easy') && rows[0].includes('Reference answer') && rows[1].includes('No topic') && rows[1].includes('Not tagged') && rows[1].includes('No reference'), rows.slice(0, 2).join(' | '));
   check('with room the list and the detail are side by side (two panes, not three columns)', await p.evaluate(() => { const l = document.getElementById('lib-list-pane').getBoundingClientRect(); const d = document.getElementById('lib-detail-pane').getBoundingClientRect(); return l.right <= d.left + 1 && Math.abs(l.top - d.top) < 40; }));
@@ -307,15 +307,15 @@ const NOTES = { name: 'notes.md', mimeType: 'text/markdown', buffer: Buffer.from
   await p.focus('#set-menu-btn'); await p.keyboard.press('Enter');
   check('the Set actions menu opens from the keyboard with focus on its first item', (await vis(p, '#set-menu')) && (await p.getAttribute('#set-menu-btn', 'aria-expanded')) === 'true' && (await focusId(p)) === 'set-rename');
   await p.keyboard.press('ArrowDown');
-  check('arrow keys move through the items', (await focusId(p)) === 'menu-export');
+  check('arrow keys move through the items', (await focusId(p)) === 'clear-btn');
   await p.keyboard.press('Escape');
   check('Escape closes it and returns focus to the button', !(await vis(p, '#set-menu')) && (await focusId(p)) === 'set-menu-btn');
   await p.click('#set-menu-btn');
-  check('the menu says Export all sets', (await text(p, '#menu-export')) === 'Export all sets' && (await text(p, '#export-btn')) === 'Export all sets');
+  check('Export all sets is only in the Backup card, not in the Set actions menu', (await p.locator('#menu-export').count()) === 0 && !(await text(p, '#set-menu')).includes('Export') && (await text(p, '#export-btn')) === 'Export all sets');
   p.once('dialog', (d) => d.accept('Renamed Alpha'));
   await p.click('#set-rename');
   check('Rename works and is saved', (await text(p, '#set-name')) === 'Renamed Alpha' && (await stored(p))[0].name === 'Renamed Alpha' && !(await vis(p, '#set-menu')));
-  await p.click('#menu-export').catch(async () => { await p.click('#set-menu-btn'); await p.click('#menu-export'); });
+  await p.click('#export-btn'); // the Backup card's button
   check('exporting says all sets were exported', (await text(p, '#backup-status')).startsWith('Exported all 2 set(s)'), await text(p, '#backup-status'));
   await p.click('#set-menu-btn'); p.once('dialog', (d) => d.dismiss()); await p.click('#clear-btn');
   check('clearing asks for confirmation, and cancelling keeps the questions', (await stored(p))[0].questions.length === 6);

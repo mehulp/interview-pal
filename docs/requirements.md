@@ -777,7 +777,7 @@ Sixth and last step of the redesign in `docs/InterviewPal_UX_Code_Review.md`. Th
 
 ### Browse and detail
 
-- **Header:** a compact **set selector** (a drop-down, so it collapses on any width) with **New set**; the set title and count; **Add question**, **Import questions** and **Practise this set** beside the title; and a **Set actions** menu holding Rename, Delete set, Clear all questions in this set and **Export all sets** (it exports every set, and says so).
+- **Header:** a compact **set selector** (a drop-down, so it collapses on any width) with **New set**; the set title and count; **Add question**, **Import questions** and **Practise this set** beside the title; and a **Set actions** menu holding Rename, Delete set, Clear all questions in this set and **Export all sets** (it exports every set, and says so). *(Export all sets left the menu in the UI simplification, Phase 3; it is in the Backup card.)*
 - **Two panes, never three:** a searchable **question list** and the selected question's **detail**. Wide windows show them side by side; on a phone the list comes first, then a full-screen detail with a **Back** button.
 - **Rows** show the question (shortened to a title), its topic, its complexity (Easy / Hard / Not tagged) and **Reference answer** or **No reference**. The detail shows the **whole** question and the whole reference answer in a readable, wrapping view.
 - Selection is by the question's **stable ID**, never by its position in the list. Questions that somehow lack an ID get one when the screen opens (saved on the next save).
@@ -922,7 +922,7 @@ Agreed with the owner after a read-only audit (9 Dec 2026): fewer controls, one 
 - **Camera preview removed** from setup, together with "Keep my camera on during the interview". Self-view is **off at the start of every session** and is turned on only with the **Self-view** button on the interview screen. The saved `selfView` setting is no longer read or written (an older installation that has it still counts as a returning user for the presets). Self-view still switches off when the session ends or setup opens.
 - *Still to check by hand (real Chrome):* with a real camera, the camera light stays off on setup and at the start of a session, comes on only when you press Self-view, and goes off when the session ends.
 
-### Phase 3: one place for each choice (setup part built; Export all sets still to do)
+### Phase 3: one place for each choice (built)
 
 - **Respond by (Speak / Type)** is chosen only on the interview screen; the last choice is remembered (`answerMethod`), as before.
 - **Recording (Off / Audio / Video)** is chosen only on the interview screen; it is Off at the start of every session, as before.
