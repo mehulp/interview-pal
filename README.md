@@ -37,6 +37,7 @@ It is a plain website (HTML, CSS and JavaScript). There is no server, no login a
 - [Privacy](#privacy)
 - [Troubleshooting](#troubleshooting)
 - [Publishing on GitHub Pages](#publishing-on-github-pages)
+- [AI Agent Skill: EM & Senior EM Interview Coach](#ai-agent-skill-em--senior-em-interview-coach)
 - [Project layout](#project-layout) (and [how it is built](docs/architecture.md), also as a [visual page](https://mehulp.github.io/interview-pal/docs/architecture.html))
 - [Known limitations](#known-limitations)
 - [Tests](#tests)
@@ -333,6 +334,33 @@ Things to know before you publish:
 - **Your sets will not be there.** Browser storage is separate for each address. Export your sets here and import them on the published site.
 - **On the phone,** use the published address (HTTPS). The microphone works there, and typing always works. The layout stacks into one column on small screens, and it has been tried on a real phone and works well.
 - Enter your API key on the phone separately, in Settings. Think twice before saving a key on a device you share.
+
+## AI Agent Skill: EM & Senior EM Interview Coach
+
+A separate, Markdown-only agent skill lives in [`.claude/skills/em-interview-coach/`](.claude/skills/em-interview-coach/). It takes InterviewPal's leadership questions out of the app and adds a hiring-bar rubric calibrated for Engineering Managers (M1) and Senior Engineering Managers (M2). It is not part of the app: it has no code, the app does not use it, and it does not use your API key from Settings.
+
+How a session runs:
+
+1. **Setup in one turn.** Choose EM / M1 or Senior EM / M2, an interviewer mode (Relaxed, Standard or Challenging) and one pillar or the Full Loop, and paste a job description or prep notes if you like. Say `start` to skip setup (Senior EM / M2, Standard, Full Loop).
+2. **One question at a time.**
+3. **One follow-up probe before scoring**, aimed at the thinnest part of your answer.
+4. **Scoring on five dimensions, 1 to 4**, each backed by a quote from your answer. A red flag, such as "we" drift or super-IC heroics, caps its dimension at 2.
+5. **A tighter spoken rewrite** of 60 to 90 seconds (Context → Action → Trade-off → Result → Lesson), built only from your own facts, with placeholders where a number is missing.
+6. **Retry, next question or debrief.** A retry shows how each score changed. The debrief gives averages, leveling gaps and a hire signal.
+
+What is included:
+
+- `SKILL.md`: the workflow the agent follows.
+- `references/question-bank.md`: 38 questions in five pillars, each with a level, a type, a hiring assertion, two follow-up probes and the signs of a strong answer.
+- `references/scoring-rubric.md`: M1 and M2 anchors for each dimension, the red flags, the debrief rules and two worked calibration examples.
+
+How to use it:
+
+- **Claude Code:** open this project and type `/em-interview-coach`, or ask for an EM mock interview.
+- **Other agents:** copy the folder into your agent's skills folder. Agents that read `SKILL.md` skills, such as Cursor, Codex CLI, VS Code Copilot or Gemini CLI, should be able to run it; so far it has been tried only in Claude Code.
+- Your answers, and any job description or notes you paste, go to the AI service your agent uses, like any other message you send it.
+
+Marketplace listing: <https://www.agensi.io/skills/engineering-manager-senior-em-interview-coach>. The listing copy and a sample demo are in [docs/agensi-listing.md](docs/agensi-listing.md).
 
 ## Project layout
 
